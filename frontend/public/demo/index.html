@@ -1,19 +1,160 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore an illustrative multi-agent scenario comparison without API keys.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Design a synthetic experiment, run replicated multi-agent simulations and compare strategies in your browser. No API keys.">
 <title>SociMorrow — Interactive demo</title>
+<link rel="icon" href="./icon.svg">
 <link rel="stylesheet" href="./style.css">
-</head><body>
-<header><a class="brand" href="https://github.com/zimiDev/socimorrow"><img class="logo" src="../icon.svg" alt="" width="28" height="28"> SociMorrow</a><a class="link" href="https://github.com/zimiDev/socimorrow">GitHub ↗</a></header>
-<main>
-<section class="hero"><p class="eyebrow">INTERACTIVE SANDBOX</p><h1>Explore how a crowd<br>might react.</h1><p>Compare two fictional scenarios and watch eight simulated personas change their positions over five rounds.</p><p class="notice">Illustrative rule-based simulation · No AI or external APIs · Not a prediction of real people</p></section>
-<section class="panel controls"><label>Scenario<select id="scenario"><option value="transit">City bus fares</option><option value="product">Subscription pricing</option></select></label><button id="run">Run comparison</button><button id="reset" class="secondary">Reset</button><p id="document"></p></section>
-<section class="panel"><div class="sectionhead"><div><p class="eyebrow">OBSERVATION</p><h2>Opinion distribution</h2></div><span id="status" aria-live="polite">Ready</span></div>
-<div class="legend"><span><i class="support"></i>Support</span><span><i class="undecided"></i>Undecided</span><span><i class="oppose"></i>Oppose</span></div><div id="comparison" class="comparison"></div></section>
-<section class="panel"><div class="sectionhead"><div><p class="eyebrow">PERSONAS</p><h2>Agent perspectives</h2></div><label>Inspect<select id="variant"><option value="0">Scenario A</option><option value="1">Scenario B</option></select></label></div><div id="agents" class="agents"></div></section>
-<section class="panel"><h2>Round-by-round comparison</h2><div id="history" class="history"></div><p class="fine">The same seeded random sequence is used for both variants. Stances derive from preset persona scores and a simple peer-influence rule. Results are synthetic, not validated predictions.</p></section>
-<footer><a href="https://github.com/zimiDev/socimorrow">Explore the full LLM-powered app on GitHub ↗</a><p>Based on MiroFish and OASIS · AGPL-3.0</p></footer>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="https://github.com/zimiDev/socimorrow"><img src="./icon.svg" alt="" width="30" height="30"> SociMorrow</a>
+  <a href="https://github.com/zimiDev/socimorrow">GitHub ↗</a>
+</header>
+<nav aria-label="Steps">
+  <ol>
+    <li><a href="#create">1 Experiment</a></li>
+    <li><a href="#population">2 Population</a></li>
+    <li><a href="#strategies">3 Strategies</a></li>
+    <li><a href="#run">4 Run</a></li>
+    <li><a href="#results">5 Results</a></li>
+    <li><a href="#tournament">6 Tournament</a></li>
+  </ol>
+</nav>
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow">Interactive demo · runs entirely in your browser</p>
+    <h1>Test a decision on a synthetic crowd.</h1>
+    <p>Design an experiment, simulate every strategy several times on the same synthetic population, and compare the outcomes.</p>
+    <p class="notice"><strong>Synthetic simulation — not a forecast of real people.</strong> No AI models, no API keys, no data leaves this page.</p>
+    <details>
+      <summary>What is reduced compared with the full engine</summary>
+      <ul>
+        <li>Rule-based agents only: no language-model agents, agent memory or provider budgets.</li>
+        <li>No persistence, checkpoints, pause/resume or event log. Reloading the page clears everything.</li>
+        <li>Limits: 1,000 agents, 72 ticks (hours), 10 replicates, 4 strategies, 4 groups.</li>
+        <li>No edge add/remove interventions, behaviour clusters or parameter sweeps.</li>
+        <li>The tournament is a simplified browser version: weighted sum or TOPSIS with bootstrap rank stability.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="panel" id="create" aria-labelledby="h-create">
+    <p class="eyebrow">Step 1</p><h2 id="h-create">Create experiment</h2>
+    <fieldset class="templates"><legend>Template</legend><div id="templates"></div></fieldset>
+    <div class="grid two">
+      <label>Research question<textarea id="question" rows="3" maxlength="300"></textarea></label>
+      <label>Decision objective<textarea id="objective" rows="3" maxlength="300"></textarea></label>
+    </div>
+    <label>Topic agents talk about<input id="topic" maxlength="80"></label>
+  </section>
+
+  <section class="panel" id="population" aria-labelledby="h-population">
+    <p class="eyebrow">Step 2</p><h2 id="h-population">Population designer</h2>
+    <div class="grid four">
+      <label>Agents (10–1000)<input id="size" type="number" min="10" max="1000" step="10"></label>
+      <label>Network<select id="network">
+        <option value="small_world">Small world</option><option value="random">Random</option>
+        <option value="scale_free">Scale free (hubs)</option><option value="groups">Group blocks</option>
+      </select></label>
+      <label>Seed<input id="seed" type="number" min="0" max="1000000" step="1"></label>
+    </div>
+    <h3>Groups</h3>
+    <div id="groups"></div>
+    <button type="button" class="secondary" id="add-group">Add group</button>
+    <p class="error" id="population-error" role="alert"></p>
+    <div id="preview">
+      <h3>Preview <span class="tag">synthetic agents</span></h3>
+      <p class="fine" id="preview-summary"></p>
+      <div class="chart" id="preview-chart"></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Synthetic agents and their traits"><table id="preview-table"></table></div>
+      <button type="button" class="secondary" id="preview-more">Show more agents</button>
+    </div>
+  </section>
+
+  <section class="panel" id="strategies" aria-labelledby="h-strategies">
+    <p class="eyebrow">Step 3</p><h2 id="h-strategies">Strategies</h2>
+    <p class="fine">The first strategy is the baseline. Each alternative adds one intervention. Campaign messages repeat every 6 ticks and only move agents whose opinion is close enough to the message.</p>
+    <div id="strategy-list" class="grid two"></div>
+    <button type="button" class="secondary" id="add-strategy">Add alternative</button>
+  </section>
+
+  <section class="panel" id="run" aria-labelledby="h-run">
+    <p class="eyebrow">Step 4</p><h2 id="h-run">Run replicated simulations</h2>
+    <div class="grid four">
+      <label>Ticks (1 tick = 1 hour)<input id="ticks" type="number" min="6" max="72" step="1"></label>
+      <label>Replicates (1–10)<input id="replicates" type="number" min="1" max="10" step="1"></label>
+    </div>
+    <div class="actions">
+      <button type="button" id="start">Run experiment</button>
+      <button type="button" class="secondary" id="cancel" disabled>Cancel</button>
+    </div>
+    <progress id="progress" max="1" value="0" aria-label="Simulation progress"></progress>
+    <p id="status" role="status">Ready</p>
+  </section>
+
+  <section class="panel" id="results" aria-labelledby="h-results">
+    <p class="eyebrow">Step 5</p><h2 id="h-results">Results</h2>
+    <p class="empty">Run the experiment to see results.</p>
+    <div class="filled" hidden>
+      <p class="stale" hidden>The design changed after this run. Run again to update.</p>
+      <p class="notice">Synthetic simulation — not a forecast of real people. <span class="tag">observed</span> = averaged from the simulated runs; <span class="tag">estimate</span> = statistical or judgement-based summary of them.</p>
+      <p id="run-description"></p>
+      <ul class="legend" id="legend"></ul>
+      <h3>Opinion over time <span class="tag">observed mean</span> <span class="tag">estimate: 95% CI band</span></h3>
+      <div class="chart" id="evolution"></div><p class="summary" id="evolution-summary"></p>
+      <details><summary>Table view</summary><div class="scroll" tabindex="0" role="region" aria-label="Mean opinion per tick"><table id="evolution-table"></table></div></details>
+      <h3>Final opinion distribution <span class="tag">observed: agents per bin, mean of replicates</span></h3>
+      <div id="distribution" class="grid multiples"></div>
+      <h3>Polarization (opinion variance) <span class="tag">observed</span> <span class="tag">estimate: 95% CI band</span></h3>
+      <div class="chart" id="polarization"></div><p class="summary" id="polarization-summary"></p>
+      <h3>Effect on final mean opinion vs baseline <span class="tag">estimate</span></h3>
+      <div class="chart" id="effects"></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Effect sizes"><table id="effects-table"></table></div>
+      <h3>Inspect agents <span class="tag">observed, first replicate</span></h3>
+      <div class="grid four">
+        <label>Strategy<select id="inspect-strategy"></select></label>
+        <label>Group<select id="inspect-group"></select></label>
+      </div>
+      <div class="scroll tall" tabindex="0" role="region" aria-label="Agents; select one to see its trajectory"><table id="agent-table"></table></div>
+      <button type="button" class="secondary" id="agents-more">Show more agents</button>
+      <div id="trajectory" aria-live="polite"><p class="fine">Select an agent to see its opinion trajectory.</p></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="export-json">Export JSON</button>
+        <button type="button" class="secondary" id="export-csv">Export CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tournament" aria-labelledby="h-tournament">
+    <p class="eyebrow">Step 6</p><h2 id="h-tournament">Decision Tournament</h2>
+    <p class="empty">Run the experiment to rank the strategies.</p>
+    <div class="filled" hidden>
+      <p class="stale" hidden>The design changed after this run. Run again to update.</p>
+      <p class="notice">Synthetic simulation — not a forecast of real people. Rankings depend on your weights and on model assumptions.</p>
+      <fieldset><legend>Objectives and weights (0 ignores an objective)</legend><div id="weights" class="grid two"></div></fieldset>
+      <label class="narrow">Ranking method<select id="method"><option value="weighted">Weighted sum</option><option value="topsis">TOPSIS</option></select></label>
+      <p class="error" id="tournament-error" role="alert"></p>
+      <div id="tournament-output">
+        <h3>Ranking <span class="tag">estimate</span></h3>
+        <p id="verdict" aria-live="polite"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Ranking"><table id="ranking"></table></div>
+        <h3>Trade-offs</h3>
+        <div class="scroll" tabindex="0" role="region" aria-label="Value of every objective per strategy"><table id="tradeoffs"></table></div>
+        <h3>Counterarguments and caveats</h3>
+        <ul id="counter"></ul>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p><strong>Synthetic simulation — not a forecast of real people.</strong></p>
+    <p><a href="https://github.com/zimiDev/socimorrow">SociMorrow on GitHub ↗</a> · AGPL-3.0</p>
+  </footer>
 </main>
 <script type="module" src="./app.mjs"></script>
-</body></html>
+</body>
+</html>

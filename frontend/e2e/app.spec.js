@@ -179,16 +179,20 @@ test.describe('responsive header', () => {
   }
 })
 
-test('sandbox demo runs a scenario on mobile', async ({ page }) => {
+test('sandbox demo runs an experiment on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const errors = collectErrors(page)
   await page.goto('/demo/')
-  await page.getByRole('button', { name: 'Run comparison' }).click()
-  await expect(page.locator('#status')).toHaveText('Completed · 5 rounds')
-  await expect(page.locator('#history caption')).toBeVisible()
-  await expect(page.locator('#history thead th[scope=col]')).toHaveCount(5)
-  const fits = await page.locator('#history').evaluate(el => el.scrollWidth <= el.clientWidth)
-  expect(fits).toBe(true)
+  await page.getByRole('button', { name: 'Run experiment' }).click()
+  await expect(page.locator('#status')).toContainText('Completed · 15 runs')
+  await expect(page.locator('#evolution svg')).toHaveAttribute('aria-label', /Mean opinion over time/)
+  await expect(page.locator('#ranking tbody tr')).toHaveCount(3)
+  await page.locator('#agent-table tbody button').first().press('Enter')
+  await expect(page.locator('#trajectory svg')).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export JSON' }).click()
+  expect((await download).suggestedFilename()).toBe('socimorrow-demo.json')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   expect(errors).toEqual([])
 })
 
