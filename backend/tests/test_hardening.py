@@ -303,3 +303,12 @@ def test_finished_tasks_expire_and_build_locks_are_released():
     with graph_api._project_build_lock("proj_0123456789ab"):
         assert "proj_0123456789ab" in graph_api._build_locks
     assert "proj_0123456789ab" not in graph_api._build_locks
+
+
+def test_enabled_legacy_routes_answer_503_without_zep(monkeypatch):
+    monkeypatch.setattr(Config, "ZEP_API_KEY", None)
+    monkeypatch.setattr(Config, "ACCESS_USERNAME", "")
+    monkeypatch.setattr(Config, "ACCESS_PASSWORD", "")
+    response = create_app().test_client().post("/api/simulation/prepare", json={})
+    assert response.status_code == 503
+    assert "legacy pipeline not configured" in response.get_json()["error"]

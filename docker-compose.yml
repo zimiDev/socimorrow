@@ -1,6 +1,10 @@
 services:
   socimorrow:
-    build: .
+    build:
+      context: .
+      # Optional legacy pipeline (docs/legacy.md): also set SOCIMORROW_ENABLE_LEGACY below.
+      # args:
+      #   WITH_LEGACY: "1"
     image: socimorrow:latest
     # Only linux/amd64 is supported (see Dockerfile).
     platform: linux/amd64
@@ -10,6 +14,7 @@ services:
       # Override .env: inside the container the server must listen on all interfaces on 3000.
       FLASK_HOST: 0.0.0.0
       FLASK_PORT: "3000"
+      # SOCIMORROW_ENABLE_LEGACY: "true"
     # Remote deploys: set TRUSTED_HOSTS in .env to the public host name(s),
     # otherwise requests for any Host other than localhost get 403.
     ports:

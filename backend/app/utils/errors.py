@@ -2,11 +2,11 @@
 
 import re
 import sys
+from typing import Optional
 
 from flask import g, has_app_context, jsonify
 from werkzeug.exceptions import HTTPException
 
-from .llm_client import LLMResponseError
 from .logger import get_logger
 
 logger = get_logger('socimorrow.errors')
@@ -15,6 +15,14 @@ INTERNAL_ERROR = "An internal error occurred. Check server logs."
 
 _PATH = re.compile(r"(?:[A-Za-z]:\\|(?<![\w:/])/)(?:[^\s\\/:'\"]+[\\/])+[^\s\\/:'\"]*")
 _SECRET = re.compile(r"(?:sk-|z_|AIza|Bearer\s+)[A-Za-z0-9._\-]{10,}")
+
+
+class LLMResponseError(ValueError):
+    """A safe, structured error for unusable model responses."""
+
+    def __init__(self, message: str, *, finish_reason: Optional[str] = None):
+        super().__init__(message)
+        self.finish_reason = finish_reason
 
 
 class PublicError(ValueError):

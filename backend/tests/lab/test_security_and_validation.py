@@ -150,10 +150,10 @@ def test_run_creation_is_rate_limited(app, api):
     api.post(f"/experiments/{exp}/runs", expect=429)
 
 
-def test_legacy_routes_answer_503_without_zep(app):
+def test_legacy_routes_answer_503_by_default(app):
     response = app.test_client().post("/api/simulation/prepare", json={})
     assert response.status_code == 503
-    assert "legacy pipeline not configured" in response.get_json()["error"]
+    assert response.get_json()["error"] == "legacy pipeline disabled"
     assert "ZEP" not in " ".join(Config.validate())
 
 

@@ -27,9 +27,7 @@ def create_app(config_class=None):
     app.config.from_object(config_class)
     
     # JSON encoding: show non-ASCII characters directly (instead of \uXXXX)
-    # Flask >= 2.3 uses app.json.ensure_ascii; older versions use the JSON_AS_ASCII setting
-    if hasattr(app, 'json') and hasattr(app.json, 'ensure_ascii'):
-        app.json.ensure_ascii = False
+    app.json.ensure_ascii = False
     
     # Set up logging
     logger = setup_logger('socimorrow')
@@ -46,17 +44,6 @@ def create_app(config_class=None):
     
     # Enable CORS
     configure_security(app)
-    
-    # Register simulation process cleanup (ensures all simulation processes are terminated on shutdown)
-    from .services.simulation_runner import SimulationRunner
-    SimulationRunner.register_cleanup()
-    if should_log_startup:
-        logger.info("Simulation process cleanup function registered")
-    
-    # Close out whatever a previous backend process left "in progress"
-    if not is_reloader_parent():
-        from .services.reconcile import reconcile_on_startup
-        reconcile_on_startup()
     
     # Resume lab runs a previous process left unfinished (only if a database exists)
     if not is_reloader_parent() and os.path.exists(app.config['LAB_DB_PATH']):
@@ -77,10 +64,10 @@ def create_app(config_class=None):
         return response
     
     # Register blueprints
-    from .api import graph_bp, simulation_bp, report_bp
-    app.register_blueprint(graph_bp, url_prefix='/api/graph')
-    app.register_blueprint(simulation_bp, url_prefix='/api/simulation')
-    app.register_blueprint(report_bp, url_prefix='/api/report')
+    from . import legacy
+    legacy_enabled = legacy.register(app, logger)
+    if should_log_startup:
+        logger.info("Legacy pipeline %s", "enabled" if legacy_enabled else "disabled")
     from .api.lab import lab_bp
     app.register_blueprint(lab_bp, url_prefix='/api/lab')
     

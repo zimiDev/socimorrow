@@ -1,5 +1,9 @@
-# Supported platform: linux/amd64 only. camel-ai pins psutil<6, and psutil 5.9.8 ships
-# no aarch64 Linux wheel, so arm64 would need a compiler toolchain and is not tested.
+# Default image: core runtime only (Decision Lab). Add the optional legacy pipeline with
+#   docker build --build-arg WITH_LEGACY=1 .
+# and enable it at run time with SOCIMORROW_ENABLE_LEGACY=true (docs/legacy.md).
+#
+# Supported platform: linux/amd64. With legacy, camel-ai pins psutil<6, which ships no
+# aarch64 Linux wheel; arm64 is not tested for either variant.
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /src
 COPY frontend/package*.json ./frontend/
@@ -15,11 +19,15 @@ ENV PYTHONUNBUFFERED=1 FLASK_HOST=0.0.0.0 FLASK_PORT=3000 \
     UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
     HF_HOME=/app/backend/.cache/huggingface
 # Dependencies come from uv.lock (CPU-only torch on Linux); cached until the lock changes.
+ARG WITH_LEGACY=0
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project --no-cache
+RUN uv sync --frozen --no-dev --no-install-project --no-cache \
+    $([ "$WITH_LEGACY" = "1" ] && echo "--extra legacy")
 # The app runs from source (python serve.py), so the project itself is not installed.
 COPY backend ./
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
+# Message catalogues read by the legacy pipeline.
+COPY locales /app/locales
 RUN useradd -m -u 10001 socimorrow \
     && mkdir -p uploads logs log data .cache/huggingface \
     && chown -R socimorrow:socimorrow uploads logs log data .cache
