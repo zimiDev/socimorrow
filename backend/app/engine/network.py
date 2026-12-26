@@ -67,7 +67,10 @@ def _skip_sample(total: int, p: float, rng: PCG32) -> Iterator[int]:
     log_q = math.log1p(-p)
     i = -1
     while True:
-        i += 1 + int(math.log(1.0 - rng.random()) / log_q)
+        skip = math.log(1.0 - rng.random()) / log_q
+        if skip >= total:  # also infinite for a denormal p
+            return
+        i += 1 + int(skip)
         if i >= total:
             return
         yield i

@@ -49,7 +49,7 @@ class SQLiteStore:
         self.path = os.path.abspath(path)
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         self._local = threading.local()
-        self._connections: list[sqlite3.Connection] = []
+        self._connections: dict[sqlite3.Connection, threading.Thread] = {}
         self._lock = threading.Lock()
         self._closed = False
         conn = self.connection()
@@ -73,7 +73,13 @@ class SQLiteStore:
             self._local.conn = conn
             self._local.depth = 0
             with self._lock:
-                self._connections.append(conn)
+                # The threaded dev server uses a new thread per client; do not keep
+                # one open database handle for every thread that has ever existed.
+                for old, owner in list(self._connections.items()):
+                    if not owner.is_alive():
+                        old.close()
+                        del self._connections[old]
+                self._connections[conn] = threading.current_thread()
         return conn
 
     def close_thread(self) -> None:
@@ -81,8 +87,7 @@ class SQLiteStore:
         conn = getattr(self._local, "conn", None)
         if conn is not None:
             with self._lock:
-                if conn in self._connections:
-                    self._connections.remove(conn)
+                self._connections.pop(conn, None)
             conn.close()
             self._local.conn = None
 

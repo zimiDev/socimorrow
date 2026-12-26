@@ -175,7 +175,7 @@ def narrative(content: dict, provider_factory) -> dict:
 def _md(value) -> str:
     """User and model text as inert inline markdown."""
     text = " ".join(str(value).split())
-    return re.sub(r"([\\`*_\[\]<>|#])", r"\\\1", text)
+    return re.sub(r"([\\`*_\[\]<>|#~])", r"\\\1", text)
 
 
 def _num(value) -> str:

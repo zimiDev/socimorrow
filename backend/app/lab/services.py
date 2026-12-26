@@ -587,8 +587,9 @@ class LabService:
                 raise LabError("scenario_ids must belong to this experiment")
             scenarios = [s for s in scenarios if s["id"] in wanted]
         replicates = data.get("replicates", experiment["replicates"])
-        queued = self.store.count("runs", {"status": list(ACTIVE)})
-        if queued + len(scenarios) * replicates > self.settings.max_queued_runs:
+        # Cheap early refusal before building anything; the binding check is below.
+        if (self.store.count("runs", {"status": list(ACTIVE)}) + len(scenarios) * replicates
+                > self.settings.max_queued_runs):
             raise LabError("too many runs are queued; try again later", 429)
         population_row = self.store.get("populations", experiment["population_id"])
         population = load_population(population_row)
@@ -610,6 +611,10 @@ class LabService:
                     "scenario_hash": self._scenario_hash(scenario),
                     "engine_version": ENGINE_VERSION, "plan": plan})
         with self.store.transaction():
+            # Inside the write transaction: concurrent requests cannot both pass.
+            queued = self.store.count("runs", {"status": list(ACTIVE)})
+            if queued + len(rows) > self.settings.max_queued_runs:
+                raise LabError("too many runs are queued; try again later", 429)
             for row in rows:
                 self.store.insert("runs", row)
         self.refresh_status(experiment_id)

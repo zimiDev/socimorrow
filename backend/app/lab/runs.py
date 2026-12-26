@@ -22,7 +22,7 @@ from ..engine.population import Population, PopulationSpec
 from ..engine.world import Agent
 from ..providers import ProviderError, UsageLedger, build_provider
 from ..utils.ids import is_valid_id
-from .llm_policy import LLMPolicy
+from .llm_policy import LLMPolicy, RunBudget
 from .models import (OUTCOME_METRICS, SCHEMA_VERSION, TOTAL_METRICS, LabError, LabSettings,
                      new_id, now)
 from .store import SQLiteStore
@@ -243,7 +243,7 @@ class RunManager:
         policies, ledger, policy, provider = {}, UsageLedger(), None, None
         if llm:
             try:
-                provider = self.provider_factory(ledger=ledger)
+                provider = self.provider_factory(ledger=ledger, budget=RunBudget(governor))
             except ProviderError as error:
                 self._finish_failed(run_id, f"provider not available: {error}")
                 return
@@ -294,7 +294,8 @@ class RunManager:
             return  # stays 'running'; recovered at the next start
 
         with self._lock:
-            self._intents.pop(run_id, None)
+            # Read again: a cancel may have arrived since the engine stopped.
+            intent = self._intents.pop(run_id, None)
             if result.status is RunStatus.COMPLETED:
                 self._store_result(run, engine, result, population_row, provider, ledger, policy, governor)
                 checkpoint.unlink(missing_ok=True)
