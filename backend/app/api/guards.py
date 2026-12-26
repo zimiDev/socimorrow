@@ -6,6 +6,7 @@ from flask import jsonify, request
 
 from ..config import Config
 from ..models.project import ProjectManager
+from ..utils.errors import mark_public_error
 from ..utils.ids import is_valid_id
 from ..utils.locale import t
 
@@ -29,6 +30,15 @@ _GRAPH_READERS = frozenset({
     "report.search_graph_tool",
     "report.get_graph_statistics_tool",
 })
+
+# Legacy pipeline endpoints that cannot work without Zep Cloud.
+_ZEP_ENDPOINTS = _GRAPH_READERS | {
+    "graph.build_graph",
+    "graph.delete_graph",
+    "simulation.prepare_simulation",
+    "report.generate_report",
+    "report.chat_with_report_agent",
+}
 
 MAX_CHAT_MESSAGE = 4000
 MAX_CHAT_HISTORY = 20
@@ -165,4 +175,7 @@ def validate_request():
         graph_id = view_args.get("graph_id") or body.get("graph_id")
         if graph_id and not ProjectManager.find_projects_by_graph_id(graph_id):
             return _error("No local project references this graph", 404)
+    if request.endpoint in _ZEP_ENDPOINTS and not Config.ZEP_API_KEY:
+        mark_public_error()
+        return _error("legacy pipeline not configured: set ZEP_API_KEY", 503)
     return None

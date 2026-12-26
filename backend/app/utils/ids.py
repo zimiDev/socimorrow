@@ -17,6 +17,15 @@ ID_PATTERNS = {
     "task": re.compile(_UUID),
     "graph": re.compile(r"socimorrow_[0-9a-f]{16}"),
     "entity": re.compile(_UUID, re.IGNORECASE),
+    **{
+        f"lab_{kind}": re.compile(prefix + r"_[0-9a-f]{12}")
+        for kind, prefix in (
+            ("workspace", "ws"), ("experiment", "exp"), ("hypothesis", "hyp"),
+            ("population", "pop"), ("scenario", "scn"), ("intervention", "int"),
+            ("run", "run"), ("observation", "obs"), ("metric", "met"),
+            ("tournament", "tour"), ("report", "rep"),
+        )
+    },
 }
 
 _SEGMENT = re.compile(r"[A-Za-z0-9_-]{1,128}")

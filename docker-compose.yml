@@ -19,6 +19,7 @@ services:
       - socimorrow-uploads:/app/backend/uploads
       - socimorrow-logs:/app/backend/logs
       - socimorrow-hf-cache:/app/backend/.cache/huggingface
+      - socimorrow-lab-data:/app/backend/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3)"]
       interval: 30s
@@ -29,3 +30,4 @@ volumes:
   socimorrow-uploads:
   socimorrow-logs:
   socimorrow-hf-cache:
+  socimorrow-lab-data:

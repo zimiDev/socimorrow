@@ -21,8 +21,8 @@ RUN uv sync --frozen --no-dev --no-install-project --no-cache
 COPY backend ./
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
 RUN useradd -m -u 10001 socimorrow \
-    && mkdir -p uploads logs log .cache/huggingface \
-    && chown -R socimorrow:socimorrow uploads logs log .cache
+    && mkdir -p uploads logs log data .cache/huggingface \
+    && chown -R socimorrow:socimorrow uploads logs log data .cache
 USER socimorrow
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
