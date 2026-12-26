@@ -7,7 +7,7 @@ import io
 import json
 import zipfile
 
-from .report import DISCLAIMER, LIMITATIONS
+from .report import DISCLAIMER, LIMITATIONS, _md
 
 _FORMULA = ("=", "+", "-", "@", "\t", "\r", "\n")
 
@@ -95,5 +95,5 @@ def bundle(service, experiment_id: str) -> bytes:
             archive.writestr("report.md", reports[-1]["markdown"])
         limitations = reports[-1]["content"]["limitations"] if reports else LIMITATIONS
         archive.writestr("limitations.md", "\n".join(
-            ["# Limitations", "", DISCLAIMER, ""] + [f"- {item}" for item in limitations]) + "\n")
+            ["# Limitations", "", DISCLAIMER, ""] + [f"- {_md(item)}" for item in limitations]) + "\n")
     return buffer.getvalue()

@@ -114,9 +114,24 @@ def _finite(value, depth: int = 0) -> bool:
     return True
 
 
+def _encodable(value, depth: int = 0) -> bool:
+    """No lone surrogates: they cannot be stored or returned as UTF-8."""
+    if isinstance(value, str):
+        return not any("\ud800" <= c <= "\udfff" for c in value)
+    if depth > 8:
+        return True  # rejected by _finite
+    if isinstance(value, dict):
+        return all(_encodable(k) and _encodable(v, depth + 1) for k, v in value.items())
+    if isinstance(value, list):
+        return all(_encodable(v, depth + 1) for v in value)
+    return True
+
+
 def check(value, schema: dict, label: str = "body"):
     if not _finite(value):
         raise LabError(f"{label}: numbers must be finite and structures shallow")
+    if not _encodable(value):
+        raise LabError(f"{label}: text must be valid Unicode")
     errors = validate_schema(value, schema, label)
     if errors:
         raise LabError("; ".join(errors[:3]))

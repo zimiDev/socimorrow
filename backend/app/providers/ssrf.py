@@ -22,6 +22,7 @@ BLOCKED_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
     "169.254.0.0/16", "fe80::/10", "fd00::/8", "0.0.0.0/8", "::/128",
     "224.0.0.0/4", "ff00::/8", "100.100.100.200/32",
 ))
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 BLOCKED_HOSTS = frozenset({"metadata.google.internal", "metadata.goog", "metadata"})
 
 
@@ -50,6 +51,8 @@ def _as_ip(host: str):
         except OSError:
             return None
     if ip.version == 6:
+        if ip in _NAT64:
+            return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
         ip = ip.ipv4_mapped or ip.sixtofour or ip
     return ip
 

@@ -13,6 +13,7 @@ import threading
 from ..engine import BudgetExceeded, Decision, DecisionContext, ResourceGovernor, RuleBehavior
 from ..engine.rng import PCG32
 from ..providers import ProviderError
+from ..providers.budget import Budget
 
 SCHEMA = {
     "type": "object",
@@ -38,6 +39,29 @@ def messages(ctx: DecisionContext) -> list[dict]:
     user = (f"Topic: {ctx.topic}\nGroup: {ctx.group}\nTraits (0..1): {traits}\n"
             f"Current stance: {ctx.opinion:+.2f}; confidence {ctx.confidence:.2f}\nFeed:\n{feed}")
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+
+
+class RunBudget(Budget):
+    """Caps the requests a run actually sends. The governor counts one call per
+    decision; retries and JSON repair send more, and failed replies still cost
+    tokens. The request count is kept in the governor so checkpoints carry it."""
+
+    def __init__(self, governor: ResourceGovernor) -> None:
+        limits = governor.limits
+        super().__init__(limits.max_llm_calls, limits.max_tokens, limits.max_cost)
+        self.governor = governor
+        self._restored = False
+
+    def check_call(self) -> None:
+        with self._lock:
+            if not self._restored:  # a resumed run has restored the governor by now
+                self._restored = True
+                usage = self.governor.usage
+                self.calls = int(usage.get("llm_requests", 0))
+                self.tokens_in = int(usage["tokens"])
+                self.cost = float(usage["cost"])
+        super().check_call()
+        self.governor.usage["llm_requests"] = self.calls
 
 
 class LLMPolicy:

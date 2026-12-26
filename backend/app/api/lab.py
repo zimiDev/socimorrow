@@ -91,7 +91,10 @@ def body() -> dict:
     raw = request.get_data(cache=True)
     if not raw:
         return {}
-    data = request.get_json(silent=True) if request.is_json else None
+    try:
+        data = request.get_json(silent=True) if request.is_json else None
+    except RecursionError:  # silent=True only swallows ValueError
+        raise LabError("Request body is nested too deeply") from None
     if not isinstance(data, dict):
         raise LabError("Request body must be a JSON object")
     return data
