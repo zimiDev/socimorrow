@@ -19,6 +19,7 @@ def isolated_uploads(tmp_path_factory, monkeypatch):
     uploads = tmp_path_factory.mktemp("isolated-uploads")
     simulations = str(uploads / "simulations")
     monkeypatch.setattr(Config, "UPLOAD_FOLDER", str(uploads))
+    monkeypatch.setattr(Config, "LAB_DB_PATH", str(uploads / "lab" / "lab.sqlite3"))
     monkeypatch.setattr(Config, "OASIS_SIMULATION_DATA_DIR", simulations)
     monkeypatch.setattr(ProjectManager, "PROJECTS_DIR", str(uploads / "projects"))
     monkeypatch.setattr(ReportManager, "REPORTS_DIR", str(uploads / "reports"))

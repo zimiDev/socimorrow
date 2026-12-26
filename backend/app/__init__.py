@@ -9,16 +9,20 @@ import warnings
 # Must be set before all other imports
 warnings.filterwarnings("ignore", message=".*resource_tracker.*")
 
-from flask import Flask, request
-from .security import configure_security
-
-from .config import Config
-from .runtime import is_reloader_parent
-from .utils.logger import setup_logger, get_logger
+# Everything else is imported inside create_app so that ``import app.engine``
+# stays free of Flask and the legacy stack.
 
 
-def create_app(config_class=Config):
+def create_app(config_class=None):
     """Flask application factory"""
+    from flask import Flask, request
+
+    from .config import Config
+    from .runtime import is_reloader_parent
+    from .security import configure_security
+    from .utils.logger import setup_logger, get_logger
+
+    config_class = config_class or Config
     app = Flask(__name__)
     app.config.from_object(config_class)
     
@@ -54,6 +58,12 @@ def create_app(config_class=Config):
         from .services.reconcile import reconcile_on_startup
         reconcile_on_startup()
     
+    # Resume lab runs a previous process left unfinished (only if a database exists)
+    if not is_reloader_parent() and os.path.exists(app.config['LAB_DB_PATH']):
+        from . import lab
+        from .api.lab import settings_from
+        lab.get_service(settings_from(app.config))
+    
     # Request logging middleware
     @app.before_request
     def log_request():
@@ -71,6 +81,8 @@ def create_app(config_class=Config):
     app.register_blueprint(graph_bp, url_prefix='/api/graph')
     app.register_blueprint(simulation_bp, url_prefix='/api/simulation')
     app.register_blueprint(report_bp, url_prefix='/api/report')
+    from .api.lab import lab_bp
+    app.register_blueprint(lab_bp, url_prefix='/api/lab')
     
     # Health check
     @app.route('/health')
