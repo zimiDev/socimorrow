@@ -1,5 +1,7 @@
 """Production, same-origin frontend and API server."""
 import os
+import signal
+import sys
 from pathlib import Path
 
 from flask import abort, redirect, send_from_directory
@@ -19,6 +21,9 @@ def main():
     dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
     if not (dist / "index.html").is_file():
         raise SystemExit("Build the frontend with npm run build first.")
+    # In a container Python is PID 1, where an unhandled SIGTERM is ignored.
+    # Registered first so the legacy cleanup handler, if any, chains to it.
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
     app = create_app()
 
     @app.get("/")

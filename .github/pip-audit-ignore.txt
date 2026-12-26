@@ -1,4 +1,6 @@
 # Advisories that CI accepts because they cannot be fixed from this repository.
+# They apply to the optional "legacy" extra only: the core runtime is audited
+# with no exceptions.
 # One ID per line; "#" starts a comment. Remove entries when upstream unpins.
 # Reviewed 2026-12-26.
 
@@ -37,7 +39,6 @@ GHSA-gm8q-m8mv-jj5m
 GHSA-v5mq-3xhg-98m9
 PYSEC-2026-1993
 PYSEC-2026-3930
-PYSEC-2026-558
 
 # soupsieve 2.10: only selected on Python < 3.11.5; newer interpreters get a fixed release.
 GHSA-6655-6qjp-jx7x

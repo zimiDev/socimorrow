@@ -14,7 +14,29 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend tests (Python ${{ matrix.python }})
+    name: Backend core tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install core dependencies (from uv.lock)
+        run: uv sync --frozen
+      - name: Run tests (legacy tests are skipped)
+        run: uv run --frozen python -m pytest tests -q -rs
+
+  backend-legacy:
+    name: Backend full tests with legacy (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -31,9 +53,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - name: Install dependencies (from uv.lock; CPU torch on Linux)
-        run: uv sync --frozen
+        run: uv sync --frozen --extra legacy
+      - name: Check the legacy extra is complete (otherwise its tests would be skipped)
+        run: uv run --frozen --extra legacy python -c "from app.legacy import missing_dependencies as m; assert not m(), m()"
       - name: Run tests
-        run: uv run --frozen python -m pytest tests -q
+        run: uv run --frozen --extra legacy python -m pytest tests -q
 
   frontend:
     name: Frontend build (Node ${{ matrix.node }})
@@ -72,13 +96,18 @@ jobs:
       - name: npm audit (frontend)
         run: npm audit --audit-level=high
         working-directory: frontend
-      - name: pip-audit (locked runtime dependencies)
+      - name: pip-audit (core runtime, no exceptions)
         run: |
           uv export --project backend --frozen --no-dev --no-hashes --no-emit-project \
-            | sed 's/+cpu//' > "$RUNNER_TEMP/requirements.txt"
+            > "$RUNNER_TEMP/core.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/core.txt" --no-deps --disable-pip
+      - name: pip-audit (with the legacy extra)
+        run: |
+          uv export --project backend --frozen --no-dev --no-hashes --no-emit-project --extra legacy \
+            | sed 's/+cpu//' > "$RUNNER_TEMP/legacy.txt"
           ignores=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/^/--ignore-vuln /' .github/pip-audit-ignore.txt)
           # shellcheck disable=SC2086
-          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip $ignores
+          uvx pip-audit -r "$RUNNER_TEMP/legacy.txt" --no-deps --disable-pip $ignores
 
   docker:
     name: Docker build and smoke test (amd64)

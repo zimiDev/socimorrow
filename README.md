@@ -83,6 +83,8 @@ cd socimorrow
 
 ### 3. Add your API keys
 
+The document-to-simulation workflow below is the optional [legacy pipeline](docs/legacy.md): also set `SOCIMORROW_ENABLE_LEGACY=true` in `.env`. The Decision Lab runs without it and without any key (`npm run setup && npm run setup:backend`).
+
 ```bash
 cp .env.example .env
 ```
@@ -191,6 +193,8 @@ cp .env.example .env   # fill in your keys
 docker compose up -d --build
 ```
 
+The image contains the core runtime only. For the legacy pipeline, uncomment `WITH_LEGACY` and `SOCIMORROW_ENABLE_LEGACY` in `docker-compose.yml` ([details](docs/legacy.md)).
+
 The production container serves the built frontend and API from the same origin on port `3000`, bound to localhost by default. Set both `SOCIMORROW_USERNAME` and `SOCIMORROW_PASSWORD` in `.env`. For remote use, place it behind HTTPS. It is a single-operator app, not a multi-tenant service.
 
 ## 🛠 Troubleshooting
@@ -198,7 +202,7 @@ The production container serves the built frontend and API from the same origin 
 | Problem | Fix |
 |---------|-----|
 | Backend exits with `LLM_API_KEY is not configured` | Fill in `.env` (see [Configuration](#-configuration)). |
-| Simulation fails with `cannot import name 'FastMCP'` | Reinstall dependencies: `cd backend && uv sync` (requires `mcp<2`). |
+| Simulation fails with `cannot import name 'FastMCP'` | Reinstall dependencies: `cd backend && uv sync --extra legacy` (requires `mcp<2`). |
 | First simulation is stuck at round 0 | `npm run setup:all` pre-downloads the ~1 GB model (`Twitter/twhin-bert-base`). If you skipped it, run `npm run setup:model`. |
 | Port 3000 or 5001 is already in use | Set `FRONTEND_PORT=3001` and/or `FLASK_PORT=5002` in `.env`, then `npm run dev` again. |
 | `429` / rate-limit errors | Free-tier limit reached. Use fewer rounds or wait a minute. |

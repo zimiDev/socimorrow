@@ -33,10 +33,10 @@ class Config:
         f'http://localhost:{_FRONTEND_PORT},http://127.0.0.1:{_FRONTEND_PORT}'
     ).split(',') if x.strip())
 
-    # JSON settings - disable ASCII escaping so non-ASCII characters display directly
-    JSON_AS_ASCII = False
-    
-    # LLM settings (OpenAI format)
+    # Optional MiroFish-derived pipeline (needs the "legacy" extra; docs/legacy.md)
+    ENABLE_LEGACY = env_flag('SOCIMORROW_ENABLE_LEGACY')
+
+    # LLM settings (OpenAI format; legacy pipeline)
     LLM_API_KEY = os.environ.get('LLM_API_KEY')
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1')
     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
@@ -87,23 +87,7 @@ class Config:
     DEFAULT_CHUNK_OVERLAP = 50  # default overlap size
     
     # OASIS simulation settings
-    OASIS_DEFAULT_MAX_ROUNDS = int(os.environ.get('OASIS_DEFAULT_MAX_ROUNDS', '10'))
     OASIS_SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/simulations')
-    
-    # Actions available on OASIS platforms
-    OASIS_TWITTER_ACTIONS = [
-        'CREATE_POST', 'LIKE_POST', 'REPOST', 'FOLLOW', 'DO_NOTHING', 'QUOTE_POST'
-    ]
-    OASIS_REDDIT_ACTIONS = [
-        'LIKE_POST', 'DISLIKE_POST', 'CREATE_POST', 'CREATE_COMMENT',
-        'LIKE_COMMENT', 'DISLIKE_COMMENT', 'SEARCH_POSTS', 'SEARCH_USER',
-        'TREND', 'REFRESH', 'DO_NOTHING', 'FOLLOW', 'MUTE'
-    ]
-    
-    # Report Agent settings
-    REPORT_AGENT_MAX_TOOL_CALLS = int(os.environ.get('REPORT_AGENT_MAX_TOOL_CALLS', '5'))
-    REPORT_AGENT_MAX_REFLECTION_ROUNDS = int(os.environ.get('REPORT_AGENT_MAX_REFLECTION_ROUNDS', '2'))
-    REPORT_AGENT_TEMPERATURE = float(os.environ.get('REPORT_AGENT_TEMPERATURE', '0.5'))
     
     @classmethod
     def validate(cls) -> list[str]:
@@ -112,8 +96,8 @@ class Config:
         if bool(cls.ACCESS_USERNAME) != bool(cls.ACCESS_PASSWORD):
             errors.append("Set both SOCIMORROW_USERNAME and SOCIMORROW_PASSWORD, or neither for local use.")
         # LLM_API_KEY and ZEP_API_KEY are needed only by the legacy pipeline,
-        # whose routes answer 503 without them (see api/guards.py).
-        if os.environ.get("ZEP_API_URL"):
+        # whose routes answer 503 without them (see api/guards.py and legacy.py).
+        if cls.ENABLE_LEGACY and os.environ.get("ZEP_API_URL"):
             errors.append("ZEP_API_URL is not supported; SociMorrow connects only to Zep Cloud")
         if cls.DEBUG:
             import warnings
