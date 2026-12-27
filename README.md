@@ -7,7 +7,7 @@
 
 **SociMorrow — An open-source AI Decision Lab for multi-agent decision experimentation.**
 
-> v1.0.0 candidate; see [releases](https://github.com/zimiDev/socimorrow/releases) for published versions.
+> [v1.0.0](https://github.com/zimiDev/socimorrow/releases/tag/v1.0.0) is published · [Try the browser demo](https://zimidev.github.io/socimorrow/).
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab)
@@ -140,7 +140,7 @@ python -m http.server 8080 --directory frontend/public
 # open http://localhost:8080/demo/
 ```
 
-GitHub Pages deployment of this version is pending: the [published sandbox](https://zimidev.github.io/socimorrow/) still serves the earlier, simpler demo.
+The [published v1 browser demo](https://zimidev.github.io/socimorrow/) was smoke-tested on 2026-12-27: the default pricing experiment completed 15 runs (200 synthetic agents, 3 strategies × 5 replicates, 48 ticks, seed 42) and displayed results and a Decision Tournament. This is the reduced rule-based browser engine, not the full server or a real-world forecast.
 
 ## Legacy integration and attribution
 
