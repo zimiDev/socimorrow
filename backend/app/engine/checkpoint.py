@@ -24,7 +24,8 @@ class CheckpointManager:
         fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=self.path.name, suffix=".tmp")
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                json.dump(data, handle, ensure_ascii=False, allow_nan=False)
+                # dumps uses the C encoder; dump() to a file is several times slower, same bytes.
+                handle.write(json.dumps(data, ensure_ascii=False, allow_nan=False))
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(tmp, self.path)
