@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from app import create_app
 from app.config import Config
+from app.lifecycle import drain, install_signal_handler
 from app.runtime import bind_error, is_loopback, reloader_enabled
 
 
@@ -34,6 +35,9 @@ def main():
         print("\nPlease check the settings in your .env file")
         sys.exit(1)
     
+    # Checkpoint lab runs on SIGTERM; registered before the app so legacy cleanup chains to it
+    install_signal_handler()
+
     # Create the application
     app = create_app()
     
@@ -51,8 +55,11 @@ def main():
     # Start the server
     # The reloader restarts the server (and so ends simulations); opt in with
     # FLASK_USE_RELOADER=true.
-    app.run(host=host, port=port, debug=debug, threaded=True,
-            use_reloader=reloader_enabled())
+    try:
+        app.run(host=host, port=port, debug=debug, threaded=True,
+                use_reloader=reloader_enabled())
+    finally:
+        drain()
 
 
 if __name__ == '__main__':

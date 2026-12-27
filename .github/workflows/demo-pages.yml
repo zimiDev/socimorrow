@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - frontend/public/demo/**
+      - frontend/tests/demo*.mjs
+      - .github/workflows/demo-pages.yml
 permissions:
   contents: read
   pages: write

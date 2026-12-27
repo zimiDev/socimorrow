@@ -5,8 +5,8 @@
   "license": "AGPL-3.0",
   "description": "Explore reactions through multi-agent social simulations",
   "scripts": {
-    "setup": "npm install && cd frontend && npm install",
-    "setup:backend": "cd backend && uv sync",
+    "setup": "npm ci && npm --prefix frontend ci && npm run setup:backend",
+    "setup:backend": "cd backend && uv sync --frozen --inexact",
     "setup:legacy": "cd backend && uv sync --extra legacy",
     "setup:model": "cd backend && uv run --no-sync python -c \"from huggingface_hub import snapshot_download; snapshot_download('Twitter/twhin-bert-base')\"",
     "setup:all": "npm run setup && npm run setup:legacy && npm run setup:model",

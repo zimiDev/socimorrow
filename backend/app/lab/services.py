@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import logging
 import sqlite3
 import uuid
 from statistics import fmean, pstdev
 
 from ..engine import ENGINE_VERSION, PopulationEngine, Scenario, parameter_sweep
 from ..engine.events import canonical_json
+from ..lifecycle import is_shutting_down
 from ..providers import build_provider
 from . import analytics, models, templates, tournament
 from . import report as reporting
@@ -18,6 +20,8 @@ from .runs import ACTIVE, RunManager, final_outcomes, load_population
 from .store import SQLiteStore
 
 DEFAULT_BOOTSTRAP = 1000
+
+logger = logging.getLogger("socimorrow.lab")
 
 
 def digest(value) -> str:
@@ -571,6 +575,8 @@ class LabService:
                 raise LabError(f"{label}: unknown agent id")
 
     def create_runs(self, experiment_id: str, data: dict) -> list[dict]:
+        if self.runs.draining or is_shutting_down():
+            raise LabError("the server is shutting down", 503)
         experiment = self._writable(experiment_id)
         models.check(data, models.obj({
             "scenario_ids": models.array(models.text(32), self.settings.max_scenarios, 1),
@@ -618,6 +624,7 @@ class LabService:
             for row in rows:
                 self.store.insert("runs", row)
         self.refresh_status(experiment_id)
+        logger.info("queued %d run(s)", len(rows), extra={"experiment_id": experiment_id})
         for row in rows:
             self.runs.submit(row["id"])
         return [self.run(row["id"]) for row in rows]
