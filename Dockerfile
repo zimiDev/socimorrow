@@ -16,6 +16,7 @@ FROM python:3.11-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 WORKDIR /app/backend
 ENV PYTHONUNBUFFERED=1 FLASK_HOST=0.0.0.0 FLASK_PORT=3000 \
+    LOG_FORMAT=json \
     UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
     HF_HOME=/app/backend/.cache/huggingface
 # Dependencies come from uv.lock (CPU-only torch on Linux); cached until the lock changes.
@@ -34,5 +35,5 @@ RUN useradd -m -u 10001 socimorrow \
 USER socimorrow
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3)"]
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/ready', timeout=3)"]
 CMD ["/app/backend/.venv/bin/python", "serve.py"]

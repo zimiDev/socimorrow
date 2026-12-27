@@ -3,10 +3,13 @@ Logging configuration module
 Unified log management with output to both console and file
 """
 
+import contextvars
+import json
 import os
+import re
 import sys
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 
 
@@ -24,7 +27,68 @@ def _ensure_utf8_stdout():
 
 
 # Log directory
-LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'logs')
+LOG_DIR = os.environ.get('LOG_DIR') or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'logs')
+
+# Set per HTTP request by the app factory
+request_id_var: contextvars.ContextVar = contextvars.ContextVar('request_id', default=None)
+
+# Structured fields a caller may pass with ``extra=``
+FIELDS = ('method', 'path', 'status', 'duration_ms', 'run_id', 'experiment_id')
+
+# Last line of defence: key-like values never reach a log, whatever was interpolated
+_SECRETS = (
+    re.compile(r'\b(?:sk-|z_|AIza)[A-Za-z0-9._\-]{10,}'),
+    re.compile(r'(?i)\b(Bearer|Basic)(\s+)[A-Za-z0-9._~+/=\-]{8,}'),
+    re.compile(r'(?i)((?:api[_-]?key|access[_-]?token|token|password|secret|key)=)[^&\s"\']+'),
+)
+
+
+def redact(text: str) -> str:
+    text = _SECRETS[0].sub('<redacted>', text)
+    text = _SECRETS[1].sub(r'\1\2<redacted>', text)
+    return _SECRETS[2].sub(r'\1<redacted>', text)
+
+
+def json_logs() -> bool:
+    return os.environ.get('LOG_FORMAT', 'text').strip().lower() == 'json'
+
+
+class TextFormatter(logging.Formatter):
+    def format(self, record):
+        return redact(super().format(record))
+
+
+class JsonFormatter(logging.Formatter):
+    """One JSON object per line."""
+
+    def format(self, record):
+        entry = {
+            'ts': datetime.fromtimestamp(record.created, timezone.utc).isoformat(timespec='milliseconds'),
+            'level': record.levelname,
+            'logger': record.name,
+            'message': redact(record.getMessage()),
+        }
+        if request_id := request_id_var.get():
+            entry['request_id'] = request_id
+        for name in FIELDS:
+            if (value := getattr(record, name, None)) is not None:
+                entry[name] = redact(value) if isinstance(value, str) else value
+        if record.exc_info:
+            entry['exception'] = redact(self.formatException(record.exc_info))
+        return json.dumps(entry, ensure_ascii=False, default=str)
+
+
+class _StripQuery(logging.Filter):
+    """The development server logs request lines; drop their query strings."""
+
+    def filter(self, record):
+        record.msg = re.sub(r'\?[^\s"\x1b]*(?=[ "\x1b]|$)', '?<redacted>', record.getMessage())
+        record.args = ()
+        return True
+
+
+logging.getLogger('werkzeug').addFilter(_StripQuery())
 
 
 def setup_logger(name: str = 'socimorrow', level: int = logging.DEBUG) -> logging.Logger:
@@ -53,15 +117,17 @@ def setup_logger(name: str = 'socimorrow', level: int = logging.DEBUG) -> loggin
         return logger
     
     # Log formats
-    detailed_formatter = logging.Formatter(
+    detailed_formatter = TextFormatter(
         '[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S'
     )
     
-    simple_formatter = logging.Formatter(
+    simple_formatter = TextFormatter(
         '[%(asctime)s] %(levelname)s: %(message)s',
         datefmt='%H:%M:%S'
     )
+    if json_logs():
+        detailed_formatter = simple_formatter = JsonFormatter()
     
     # 1. File handler - detailed logs (named by date, with rotation)
     log_filename = datetime.now().strftime('%Y-%m-%d') + '.log'

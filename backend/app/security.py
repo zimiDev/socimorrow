@@ -89,7 +89,7 @@ def configure_security(app):
 
     @app.before_request
     def authorize():
-        if request.path == "/health":
+        if request.path in ("/health", "/ready"):
             return None
         # Host check first: a DNS-rebound page is "same origin" with itself.
         if _hostname(request.host) not in trusted:

@@ -13,6 +13,7 @@ import os
 import queue
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from ..engine import (ENGINE_VERSION, Limits, ResourceGovernor, RuleBehavior, RunStatus,
@@ -81,6 +82,7 @@ class RunManager:
         self._engines: dict[str, SimulationEngine] = {}
         self._intents: dict[str, str] = {}
         self._stopping = threading.Event()
+        self.draining = False  # graceful shutdown: checkpoint, keep the run for the next start
         self._threads: list[threading.Thread] = []
         self._commit = git_commit()
 
@@ -135,6 +137,34 @@ class RunManager:
         for thread in threads:
             thread.join(timeout)
 
+    def shutdown(self, timeout: float = 20.0) -> bool:
+        """Checkpoint active runs at their next tick boundary and stop the workers.
+
+        The runs stay ``running`` or ``queued`` in the database, so ``recover``
+        resumes them. A tick still unfinished after most of ``timeout`` is
+        interrupted; that run resumes from its last periodic checkpoint.
+        Returns False if a worker did not finish in time.
+        """
+        deadline = time.monotonic() + timeout
+        with self._lock:
+            self.draining = True
+            self._stopping.set()
+            for engine in self._engines.values():
+                engine.pause()
+            threads = list(self._threads)
+        for _ in threads:
+            self._queue.put(None)
+        for thread in threads:
+            thread.join(max(0.0, deadline - timeout * 0.25 - time.monotonic()))
+        if any(thread.is_alive() for thread in threads):
+            with self._lock:
+                logger.warning("shutdown: interrupting runs that did not reach a tick boundary")
+                for engine in self._engines.values():
+                    engine.cancel()
+            for thread in threads:
+                thread.join(max(0.0, deadline - time.monotonic()))
+        return not any(thread.is_alive() for thread in threads)
+
     def recover(self) -> dict:
         """Call once at startup, before anything is submitted."""
         resumed, failed = [], []
@@ -146,6 +176,8 @@ class RunManager:
                 continue
             self.store.update("runs", {"id": run["id"]}, {"status": "queued", "updated_at": now()})
             resumed.append(run["id"])
+        if resumed or failed:
+            logger.info("recovery: %d run(s) requeued, %d failed", len(resumed), len(failed))
         for run_id in resumed:
             self.submit(run_id)
         return {"requeued": resumed, "failed": failed}
@@ -173,6 +205,8 @@ class RunManager:
 
     def resume(self, run_id: str) -> None:
         with self._lock:
+            if self.draining:
+                raise LabError("the server is shutting down", 503)
             run = self._run_row(run_id)
             if run["status"] == "running" and self._intents.get(run_id) == "pause":
                 raise LabError("the run is still pausing; try again", 409)
@@ -202,6 +236,8 @@ class RunManager:
     def _set_status(self, run: dict, status: str, **fields) -> None:
         self.store.update("runs", {"id": run["id"]},
                           {"status": status, "updated_at": now(), **fields})
+        logger.info("run %s %s", run["id"], status,
+                    extra={"run_id": run["id"], "experiment_id": run["experiment_id"]})
         self.on_change(run["experiment_id"])
 
     def _finish_failed(self, run_id: str, message: str) -> None:
@@ -277,12 +313,14 @@ class RunManager:
                 population, plan["config"], seed=run["seed"], interventions=plan["interventions"],
                 governor=governor, checkpoint_path=checkpoint, **options)
         holder["engine"] = engine
+        logger.info("run %s %s", run_id, "resumed from checkpoint" if checkpoint.is_file() else "started",
+                    extra={"run_id": run_id, "experiment_id": run["experiment_id"]})
         with self._lock:
             self._engines[run_id] = engine
             intent = self._intents.get(run_id)
-            if intent == "cancel" or self._stopping.is_set():
+            if intent == "cancel" or (self._stopping.is_set() and not self.draining):
                 engine.cancel()
-            elif intent == "pause":
+            elif intent == "pause" or self.draining:
                 engine.pause()
         try:
             result = engine.run_sync()
@@ -290,8 +328,16 @@ class RunManager:
             with self._lock:
                 self._engines.pop(run_id, None)
                 intent = self._intents.get(run_id)
-        if self._stopping.is_set() and result.status is not RunStatus.COMPLETED:
-            return  # stays 'running'; recovered at the next start
+        # A pause or cancel the user asked for is still recorded during a graceful shutdown.
+        if (self._stopping.is_set() and result.status is not RunStatus.COMPLETED
+                and not (self.draining and intent in ("pause", "cancel"))):
+            if self.draining and not llm and not checkpoint.is_file():
+                # Interrupted before any checkpoint: a rule run is deterministic, start it over.
+                self.events_path(run_id).unlink(missing_ok=True)
+                self.store.update("runs", {"id": run_id}, {"status": "queued", "updated_at": now()})
+            logger.info("run %s kept for the next start", run_id,
+                        extra={"run_id": run_id, "experiment_id": run["experiment_id"]})
+            return  # recovered at the next start
 
         with self._lock:
             # Read again: a cancel may have arrived since the engine stopped.

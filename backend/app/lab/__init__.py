@@ -32,3 +32,13 @@ def close_service(db_path: str) -> None:
         service = _services.pop(os.path.abspath(db_path), None)
     if service:
         service.close()
+
+
+def shutdown(timeout: float) -> None:
+    """Checkpoint every service's active runs and close the databases (process exit)."""
+    with _lock:
+        services = list(_services.values())
+        _services.clear()
+    for service in services:
+        if service.runs.shutdown(timeout):
+            service.store.close()  # left open if a worker is still busy
