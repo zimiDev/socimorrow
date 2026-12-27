@@ -40,6 +40,7 @@ CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow
 - Markdown issue templates, replaced by issue forms.
 
 ### Security
+- SQL identifiers are resolved from schema-owned maps and quoted; typed lab errors preserve the documented shutdown response without exposing internal exception messages. Regression coverage added.
 - Internal security audit of the engine, lab, providers and API (`docs/security/audit-v1.md`); 11 findings fixed (3 medium, 8 low), including atomic login rate limiting, refusal to listen beyond loopback without a login, per-request language-model budget enforcement, run queue cap, SSRF hardening and report/export escaping.
 - Strict id validation and contained paths everywhere; recursive error redaction; escaping markdown renderer and CSP against stored XSS; Host allowlist (`TRUSTED_HOSTS`) against DNS rebinding; rate limits for expensive endpoints and failed logins; parameter bounds; upload checks; LLM client timeouts.
 - Legacy pipeline: graph reads limited to local projects; report chat history filtering.
@@ -52,7 +53,7 @@ CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow
 - Docker runtime image includes the `locales` files.
 
 ### Known limitations
-Models are uncalibrated; provider adapters were tested against mock transports only; single operator, SQLite only; the Docker setup and the v1.0 workflows are not yet verified on this branch. See `docs/limitations.md`.
+Models are uncalibrated; provider adapters were tested against mock transports only; single operator, SQLite only; the final release deployment and public v1.0 demo are not yet verified. The PR has remote CI evidence including Docker smoke tests; check its latest status before release. See `docs/limitations.md`.
 
 ## [0.1.2] - 2026-12-26
 
