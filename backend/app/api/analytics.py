@@ -41,7 +41,7 @@ def _for_simulation(simulation_id: str, handler):
             return _not_found(simulation_id)
         return handler(state)
     except PublicError as error:
-        return _fail(str(error))
+        return _fail(error.public_message)
     except Exception:
         return internal_error_response()
 

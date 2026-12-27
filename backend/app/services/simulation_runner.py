@@ -22,7 +22,7 @@ from queue import Queue
 from ..config import Config
 from ..utils.logger import get_logger
 from ..utils.ids import InvalidIdError, safe_id_path
-from ..utils.errors import safe_error_message, sanitize_text
+from ..utils.errors import PublicError, safe_error_message, sanitize_text
 from ..utils.atomic_write import write_json_atomic
 from ..utils.process import is_simulation_process, pid_alive, terminate_orphan
 from ..runtime import is_reloader_parent
@@ -57,8 +57,12 @@ class RunnerStatus(str, Enum):
 class SimulationStopPending(TimeoutError):
     """The monitor still owns a bounded graph-ingestion finalization."""
 
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.public_message = message
 
-class SimulationNotFound(ValueError):
+
+class SimulationNotFound(PublicError):
     """No run state exists for the simulation."""
 
 
@@ -400,7 +404,7 @@ class SimulationRunner:
         with cls._finalization_lock(simulation_id):
             state = cls.get_run_state(simulation_id)
             if state is not None and state.runner_status in ACTIVE_RUNNER_STATUSES:
-                raise ValueError(f"Simulation is already running or finishing: {simulation_id}")
+                raise PublicError(f"Simulation is already running or finishing: {simulation_id}")
             process = cls._processes.pop(simulation_id, None)
             monitor = cls._monitor_threads.pop(simulation_id, None)
         
@@ -533,7 +537,7 @@ class SimulationRunner:
         config_path = os.path.join(sim_dir, "simulation_config.json")
         
         if not os.path.exists(config_path):
-            raise ValueError(f"Simulation config does not exist. Call the /prepare endpoint first")
+            raise PublicError(f"Simulation config does not exist. Call the /prepare endpoint first")
         
         with open(config_path, 'r', encoding='utf-8') as f:
             config = json.load(f)
@@ -585,13 +589,13 @@ class SimulationRunner:
             if (
                 existing and existing.runner_status in active_statuses
             ) or ZepGraphMemoryManager.get_updater(simulation_id) is not None:
-                raise ValueError(f"Simulation is already running or finishing: {simulation_id}")
+                raise PublicError(f"Simulation is already running or finishing: {simulation_id}")
             cls._save_run_state(state)
         
         # If graph memory update is enabled, create the updater
         if enable_graph_memory_update:
             if not graph_id:
-                raise ValueError("graph_id is required when graph memory update is enabled")
+                raise PublicError("graph_id is required when graph memory update is enabled")
             
             try:
                 ZepGraphMemoryManager.create_updater(simulation_id, graph_id)
@@ -644,7 +648,7 @@ class SimulationRunner:
                     RunnerStatus.FAILED,
                     state.error,
                 )
-            raise ValueError(state.error)
+            raise PublicError(state.error)
         
         # Create the action queue
         action_queue = Queue()
@@ -1314,7 +1318,7 @@ class SimulationRunner:
                 ]
                 and not retrying_finalization
             ):
-                raise ValueError(
+                raise PublicError(
                     f"Simulation is not running: {simulation_id}, status={state.runner_status}"
                 )
 
@@ -2068,12 +2072,12 @@ class SimulationRunner:
         """
         sim_dir = safe_id_path(cls.RUN_STATE_DIR, simulation_id)
         if not os.path.exists(sim_dir):
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
 
         ipc_client = SimulationIPCClient(sim_dir)
 
         if not ipc_client.check_env_alive():
-            raise ValueError(f"Simulation environment is not running or has been closed; cannot run Interview: {simulation_id}")
+            raise PublicError(f"Simulation environment is not running or has been closed; cannot run Interview: {simulation_id}")
 
         logger.info(f"Sending Interview command: simulation_id={simulation_id}, agent_id={agent_id}, platform={platform}")
 
@@ -2130,12 +2134,12 @@ class SimulationRunner:
         """
         sim_dir = safe_id_path(cls.RUN_STATE_DIR, simulation_id)
         if not os.path.exists(sim_dir):
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
 
         ipc_client = SimulationIPCClient(sim_dir)
 
         if not ipc_client.check_env_alive():
-            raise ValueError(f"Simulation environment is not running or has been closed; cannot run Interview: {simulation_id}")
+            raise PublicError(f"Simulation environment is not running or has been closed; cannot run Interview: {simulation_id}")
 
         logger.info(f"Sending batch Interview command: simulation_id={simulation_id}, count={len(interviews)}, platform={platform}")
 
@@ -2187,19 +2191,19 @@ class SimulationRunner:
         """
         sim_dir = safe_id_path(cls.RUN_STATE_DIR, simulation_id)
         if not os.path.exists(sim_dir):
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
 
         # Get all Agent info from the config file
         config_path = os.path.join(sim_dir, "simulation_config.json")
         if not os.path.exists(config_path):
-            raise ValueError(f"Simulation config does not exist: {simulation_id}")
+            raise PublicError(f"Simulation config does not exist: {simulation_id}")
 
         with open(config_path, 'r', encoding='utf-8') as f:
             config = json.load(f)
 
         agent_configs = config.get("agent_configs", [])
         if not agent_configs:
-            raise ValueError(f"No Agents in the simulation config: {simulation_id}")
+            raise PublicError(f"No Agents in the simulation config: {simulation_id}")
 
         # Build the batch interview list
         interviews = []
@@ -2240,7 +2244,7 @@ class SimulationRunner:
         """
         sim_dir = safe_id_path(cls.RUN_STATE_DIR, simulation_id)
         if not os.path.exists(sim_dir):
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
         
         ipc_client = SimulationIPCClient(sim_dir)
         

@@ -24,8 +24,13 @@ from ..services.simulation_runner import (
 from ..services.zep_graph_memory_updater import ZepGraphMemoryManager
 from ..utils.logger import get_logger
 from ..utils.locale import t, get_locale, set_locale
-from ..utils.ids import safe_id_path
-from ..utils.errors import internal_error_response, mark_public_error, safe_error_message
+from ..utils.ids import safe_id_path, safe_join
+from ..utils.errors import (
+    PublicError,
+    internal_error_response,
+    mark_public_error,
+    safe_error_message,
+)
 from ..utils.atomic_write import write_json_atomic
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
 from ..models.project import ProjectManager
@@ -94,6 +99,16 @@ def optimize_interview_prompt(prompt: str) -> str:
     if prompt.startswith(INTERVIEW_PROMPT_PREFIX):
         return prompt
     return f"{INTERVIEW_PROMPT_PREFIX}{prompt}"
+
+
+def _value_error_response(error: ValueError, status: int):
+    """Show only messages we wrote; anything else is logged, not returned."""
+    if isinstance(error, PublicError):
+        message = error.public_message
+    else:
+        logger.exception("Invalid request")
+        message = "Invalid request; see server logs"
+    return jsonify({"success": False, "error": message}), status
 
 
 # ============== Entity reading endpoints ==============
@@ -691,10 +706,7 @@ def prepare_simulation():
         })
         
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 404
+        return _value_error_response(e, 404)
         
     except Exception as e:
         logger.error(f"Failed to start preparation task: {str(e)}")
@@ -1085,10 +1097,7 @@ def get_simulation_profiles(simulation_id: str):
         })
         
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 404
+        return _value_error_response(e, 404)
         
     except Exception as e:
         logger.error(f"Failed to get Profiles: {str(e)}")
@@ -1416,7 +1425,7 @@ def download_simulation_script(script_name: str):
                 "error": t('api.unknownScript', name=script_name, allowed=allowed_scripts)
             }), 400
         
-        script_path = os.path.join(scripts_dir, script_name)
+        script_path = safe_join(scripts_dir, script_name)
         
         if not os.path.exists(script_path):
             return jsonify({
@@ -1661,14 +1670,15 @@ def start_simulation():
                 return jsonify({
                     "success": False,
                     "pending": True,
-                    "error": str(error),
+                    "error": error.public_message,
                 }), 409
-            except Exception as error:
+            except Exception:
+                logger.exception("Could not stop the previous simulation")
                 return jsonify({
                     "success": False,
                     "error": (
                         "Cannot restart until the previous simulation "
-                        f"finalizes safely: {error}"
+                        "finalizes safely; see server logs"
                     ),
                 }), 409
             if stopped.runner_status != RunnerStatus.STOPPED:
@@ -1681,8 +1691,14 @@ def start_simulation():
             try:
                 # Also ends a finished run's process kept alive for interviews
                 SimulationRunner.retire_process(simulation_id)
-            except (ValueError, RuntimeError) as error:
-                return jsonify({"success": False, "error": str(error)}), 409
+            except PublicError as error:
+                return jsonify({"success": False, "error": error.public_message}), 409
+            except (ValueError, RuntimeError):
+                logger.exception("Could not retire the previous simulation process")
+                return jsonify({
+                    "success": False,
+                    "error": "The previous simulation process could not be stopped; see server logs",
+                }), 409
             logger.info(f"Force mode: clearing simulation logs {simulation_id}")
             cleanup_result = SimulationRunner.cleanup_simulation_logs(simulation_id)
             if not cleanup_result.get("success"):
@@ -1803,10 +1819,7 @@ def start_simulation():
         })
         
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
         
     except Exception as e:
         logger.error(f"Failed to start simulation: {str(e)}")
@@ -1862,17 +1875,14 @@ def stop_simulation():
         return jsonify({
             "success": False,
             "pending": True,
-            "error": str(e),
+            "error": e.public_message,
         }), 202
 
     except SimulationNotFound as e:
-        return jsonify({"success": False, "error": str(e)}), 404
+        return jsonify({"success": False, "error": e.public_message}), 404
 
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
         
     except Exception as e:
         logger.error(f"Failed to stop simulation: {str(e)}")
@@ -2168,13 +2178,11 @@ def get_simulation_posts(simulation_id: str):
         limit = request.args.get('limit', 50, type=int)
         offset = request.args.get('offset', 0, type=int)
 
-        sim_dir = safe_id_path(
+        db_path = safe_id_path(
             Config.OASIS_SIMULATION_DATA_DIR,
             simulation_id,
+            f"{platform}_simulation.db",
         )
-
-        db_file = f"{platform}_simulation.db"
-        db_path = os.path.join(sim_dir, db_file)
         
         if not os.path.exists(db_path):
             return jsonify({
@@ -2242,12 +2250,11 @@ def get_simulation_comments(simulation_id: str):
         limit = request.args.get('limit', 50, type=int)
         offset = request.args.get('offset', 0, type=int)
 
-        sim_dir = safe_id_path(
+        db_path = safe_id_path(
             Config.OASIS_SIMULATION_DATA_DIR,
             simulation_id,
+            f"{platform}_simulation.db",
         )
-        
-        db_path = os.path.join(sim_dir, f"{platform}_simulation.db")
         
         if not os.path.exists(db_path):
             return jsonify({
@@ -2409,16 +2416,14 @@ def interview_agent():
         })
         
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
         
-    except TimeoutError as e:
+    except TimeoutError:
+        logger.exception("Interview timed out")
         mark_public_error()
         return jsonify({
             "success": False,
-            "error": t('api.interviewTimeout', error=str(e))
+            "error": t('api.interviewTimeout', error=f"no response within {timeout}s")
         }), 504
         
     except Exception as e:
@@ -2544,16 +2549,14 @@ def interview_agents_batch():
         })
 
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
 
-    except TimeoutError as e:
+    except TimeoutError:
+        logger.exception("Interview timed out")
         mark_public_error()
         return jsonify({
             "success": False,
-            "error": t('api.batchInterviewTimeout', error=str(e))
+            "error": t('api.batchInterviewTimeout', error=f"no response within {timeout}s")
         }), 504
 
     except Exception as e:
@@ -2644,16 +2647,14 @@ def interview_all_agents():
         })
 
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
 
-    except TimeoutError as e:
+    except TimeoutError:
+        logger.exception("Interview timed out")
         mark_public_error()
         return jsonify({
             "success": False,
-            "error": t('api.globalInterviewTimeout', error=str(e))
+            "error": t('api.globalInterviewTimeout', error=f"no response within {timeout}s")
         }), 504
 
     except Exception as e:
@@ -2846,10 +2847,7 @@ def close_simulation_env():
         })
         
     except ValueError as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 400
+        return _value_error_response(e, 400)
         
     except Exception as e:
         logger.error(f"Failed to close environment: {str(e)}")

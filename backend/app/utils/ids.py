@@ -40,14 +40,19 @@ def is_valid_id(kind: str, value) -> bool:
 
 
 def safe_join(base: str, *parts: str) -> str:
-    """Join ``parts`` to ``base``; the result must be strictly inside ``base``."""
+    """Join ``parts`` to ``base``; the result must be strictly inside ``base``.
 
-    joined = os.path.join(base, *parts)
-    root = os.path.realpath(base)
-    resolved = os.path.realpath(joined)
-    if resolved == root or os.path.commonpath([root, resolved]) != root:
+    Both the normalised path and its symlink-free form are checked. The
+    normalised path is returned, so open that value and not the raw parts.
+    """
+
+    root = os.path.normpath(base)
+    path = os.path.normpath(os.path.join(root, *parts))
+    if not path.startswith(root.rstrip(os.sep) + os.sep):
         raise InvalidIdError("Path escapes its base directory")
-    return joined
+    if not os.path.realpath(path).startswith(os.path.realpath(root).rstrip(os.sep) + os.sep):
+        raise InvalidIdError("Path escapes its base directory")
+    return path
 
 
 def safe_id_path(base: str, identifier: str, *parts: str) -> str:

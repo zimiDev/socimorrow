@@ -100,3 +100,30 @@ Test names are in `backend/tests/security/` unless a path is given.
 9. Optionally add `security_opt: ["no-new-privileges:true"]` and `cap_drop: [ALL]` to the compose
    service (not verified here), and pin base images by digest.
 10. Keep dependencies current and the legacy extra off.
+
+## Code scanning alerts on legacy modules, 2026-12-27
+
+CodeQL alerts open on `main`; line numbers are those of `main`. "Exploitable" means reachable by a
+request before this change, after the v0.1.2 identifier guards. Regression tests are in
+`backend/tests/test_code_scanning.py`. The alerts close only after CodeQL has scanned the change.
+
+| Alert | Rule | Location | Exploitable before? | Fix |
+| --- | --- | --- | --- | --- |
+| 25, 26 | py/path-injection | `api/report.py:785,791` | No. The id guard and `safe_id_path` refuse bad report ids; the section index is an integer. | The `ReportManager` path helpers build the whole path with `safe_id_path`. |
+| 27–32 | py/path-injection | `services/report_agent.py:2587–2690` | No. The report id was validated before the legacy flat files were touched. | Flat file paths use `safe_join`. |
+| 33, 34 | py/path-injection | `api/simulation.py:1423,1430` | No. The script name must be in a fixed list. | `safe_join` after the list check. |
+| 35, 36 | py/path-injection | `api/simulation.py:2181,2254` | No. The guard allows only `twitter` or `reddit` as platform and validates the id. | The database path is built with `safe_id_path`. |
+| 37 | py/path-injection | `models/task.py:147` | No. Task ids must be UUIDs. | `_load` takes a file name and joins it with `safe_join`. |
+| 24 | py/clear-text-logging-sensitive-data | `services/oasis_profile_generator.py:1100` | Yes, to the server log: generated bio, persona, age, gender, MBTI and country were printed. | Only the entity name and type are printed. |
+| 1 | py/stack-trace-exposure | `api/analytics.py:22` | No. Only `PublicError` text. | Responses read `public_message`. |
+| 2 | py/stack-trace-exposure | `api/graph.py:136` | No. Only upload rejection reasons written by us. | Same. |
+| 3, 4, 6, 7 | py/stack-trace-exposure | `api/graph.py:218,269,885,1004` | No. `GraphInUseError` text is ours. | Same. |
+| 5 | py/stack-trace-exposure | `api/graph.py:490` | No. `LLMResponseError` text is ours. | Same. |
+| 8–10, 16, 17, 19, 21, 23 | py/stack-trace-exposure | `api/simulation.py`, `except ValueError` handlers | Yes, limited. The text of any `ValueError`, including library ones, was returned. | Our own errors are now `PublicError`; other text is logged and replaced by a generic message. |
+| 11, 12 | py/stack-trace-exposure | `api/simulation.py:1669,1687` | Yes, limited. Any failure while stopping the old simulation was returned. | Generic message, details logged. |
+| 13–15 | py/stack-trace-exposure | `api/simulation.py:1663,1864,1871` | No. Stop-pending and not-found text is ours. | Responses read `public_message`. |
+| 18, 20, 22 | py/stack-trace-exposure | `api/simulation.py:2421,2556,2656` | No in practice. The timeouts come from our own IPC client. | The message states only the requested timeout. |
+| 39 | js/identity-replacement | `Step4Report.vue:823` | No security impact. The replacement changed nothing. | Removed; output is unchanged. |
+
+`safe_join` now returns a normalised path after a prefix check (and keeps the symlink check), which is
+the form CodeQL recognises. An unsafe path that reaches `internal_error_response` answers 400.
