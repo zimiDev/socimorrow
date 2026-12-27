@@ -5,8 +5,8 @@ from `backend/` after `uv sync`. Model equations are in [`models.md`](models.md)
 
 The code blocks below form one script, run in order. The printed values are from one run on
 CPython 3.12.16, Linux x86_64, engine `1.0.0-dev`; see
-[determinism limits](models.md#determinism-and-its-limits). The engine is pre-release
-(`ENGINE_VERSION` is `1.0.0-dev`) and this API may change.
+[determinism limits](models.md#determinism-and-its-limits). `ENGINE_VERSION` is now
+`1.0.0`; this API may change in later versions.
 
 ## One simulation
 

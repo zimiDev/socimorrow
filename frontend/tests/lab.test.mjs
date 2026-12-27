@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createLabApi } from '../src/api/labClient.js'
 import {
-  binRows, dominanceMatrix, downsample, dynamicsSeries, formatNumber, histogram, interventionSpec, isStale,
+  binRows, dominanceMatrix, downsample, dynamicsSeries, formatNumber, histogram, interventionSpec,
   opinionShares, parseValues, runActions, scenarioStyles, tornadoRows, BASELINE_STYLE, SERIES_STYLES
 } from '../src/utils/labData.js'
 
@@ -92,12 +92,10 @@ test('tornado rows are centred on the reference and sorted by range', () => {
   assert.deepEqual(tornadoRows(fx.sensitivity, 'unknown'), [])
 })
 
-test('dominance is mirrored and stale tournaments are detected', () => {
+test('dominance is mirrored', () => {
   const cells = dominanceMatrix([{ a: 'x', b: 'y', relation: 'b_dominates' }])
   assert.equal(cells.x.y, 'worse')
   assert.equal(cells.y.x, 'better')
-  assert.equal(isStale(fx.tournament, fx.compare), false)
-  assert.equal(isStale(fx.tournament, { scenarios: [] }), true)
 })
 
 test('form helpers build strict API values', () => {

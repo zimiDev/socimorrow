@@ -64,10 +64,13 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 ## Verification status
 
-* **Remote CI has not run**: GitHub Actions jobs do not start because of an account billing lock.
-  Test evidence is local.
-* **The Docker image and compose setup are unverified**; only linux/amd64 is targeted.
-* The public demo publishing workflow has not run.
+* GitHub Actions runs again (an earlier account billing lock is lifted). On 2026-12-27 every
+  CI job on pull request #12 passed at `51dc3f5`, including the amd64 Docker build and smoke
+  test; its CodeQL check reported two new alerts, addressed in later changes but not yet
+  re-scanned. Later changes are not covered until they have run. See [CI status](ci/status.md).
+* **The Compose setup is unverified**; only linux/amd64 is targeted.
+* The public demo publishing workflow has succeeded once (manual run); the published page
+  was not checked in these audits.
 
 ## Legacy pipeline
 

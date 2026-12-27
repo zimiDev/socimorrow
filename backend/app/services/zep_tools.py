@@ -1509,7 +1509,7 @@ Return the list of sub-questions in JSON format."""
         
         # Build the persona file path
         sim_dir = safe_id_path(
-            os.path.join(os.path.dirname(__file__), '../../uploads/simulations'),
+            Config.OASIS_SIMULATION_DATA_DIR,
             simulation_id,
         )
         

@@ -71,6 +71,11 @@ const routes = [
     component: InteractionView,
     props: true
   },
+  // Bookmarks from before the legacy pipeline moved under /legacy
+  ...['/process/:id', '/simulation/:id', '/simulation/:id/start', '/report/:id', '/interaction/:id'].map((path) => ({
+    path,
+    redirect: (to) => ({ path: `/legacy${to.path}`, query: to.query, hash: to.hash })
+  })),
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

@@ -99,10 +99,25 @@ checkpoint. Give the supervisor a longer stop timeout (Compose: `stop_grace_peri
 systemd: `TimeoutStopSec`). After a hard kill, runs resume from the last checkpoint and
 a run that never wrote one is marked failed.
 
+## Storage location
+
+By default the server writes under `backend/`. Set `SOCIMORROW_DATA_DIR` to an absolute
+path to move all of it:
+
+| Directory | Contents |
+|-----------|----------|
+| `$SOCIMORROW_DATA_DIR/data` | `lab.sqlite3`, `checkpoints/`, `events/` |
+| `$SOCIMORROW_DATA_DIR/uploads` | legacy pipeline files |
+| `$SOCIMORROW_DATA_DIR/logs` | log files |
+
+`LAB_DB_PATH` (database file; `checkpoints/` and `events/` sit next to it) and `LOG_DIR`
+override their part. Existing data is not moved for you. The Compose file mounts its
+volumes at the default paths, so leave the variable unset there.
+
 ## Backups
 
-Everything the Decision Lab stores is in the data directory (`backend/data`, or the
-directory of `LAB_DB_PATH`): `lab.sqlite3`, `checkpoints/` and `events/`. The legacy
+Everything the Decision Lab stores is in the data directory (`backend/data`, or see
+[Storage location](#storage-location)): `lab.sqlite3`, `checkpoints/` and `events/`. The legacy
 pipeline also uses `backend/uploads`. Back up `.env` separately and protect it.
 
 The simplest consistent backup is taken with the server stopped:

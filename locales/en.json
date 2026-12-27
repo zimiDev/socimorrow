@@ -891,7 +891,6 @@
       "meanFollowers": "Mean followers",
       "maxFollowers": "Max followers",
       "histogram": "Opinion distribution (−1 to 1)",
-      "histogramLater": "The full opinion histogram appears after saving: the preview returns summary statistics and a sample of agents only.",
       "shares": "Opinion shares",
       "support": "support",
       "oppose": "oppose",

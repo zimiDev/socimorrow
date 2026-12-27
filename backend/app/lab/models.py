@@ -43,6 +43,7 @@ class LabError(Exception):
 
     def __init__(self, message: str, status: int = 400):
         super().__init__(message)
+        self.public_message = message
         self.status = status
 
 
@@ -154,6 +155,13 @@ PARAMETER_BOUNDS = {
 }
 
 
+def parameter_type(key: str) -> str:
+    """"boolean", "integer" or "number", as the engine's default for the key."""
+    section, name = key.split(".")
+    kind = type(DEFAULT_CONFIG[section][name])
+    return "boolean" if kind is bool else "integer" if kind is int else "number"
+
+
 def parameters(value, label: str = "parameters") -> dict:
     """Engine configuration overrides as a flat ``{dotted.key: value}`` mapping.
 
@@ -177,7 +185,7 @@ def parameters(value, label: str = "parameters") -> dict:
                 raise LabError(f"{label}.{key} must be a boolean")
             continue
         check(item, number(*bounds), f"{label}.{key}")
-        if type(DEFAULT_CONFIG[section][name]) is int:
+        if parameter_type(key) == "integer":
             if type(item) is not int:
                 raise LabError(f"{label}.{key} must be an integer")
         else:

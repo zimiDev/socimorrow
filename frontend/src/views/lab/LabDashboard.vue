@@ -86,9 +86,7 @@ const filter = ref('')
 const offset = ref(0)
 const list = useLoad(async () => {
   const result = await lab.experiments({ offset: offset.value, limit: SIZE, ...(filter.value && { status: filter.value }) })
-  // The list has no counts; each experiment does
-  const items = await Promise.all(result.items.map((e) => lab.experiment(e.id)))
-  items.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+  const items = [...result.items].sort((a, b) => b.updated_at.localeCompare(a.updated_at))
   return { ...result, items }
 })
 const templates = useLoad(() => lab.templates())

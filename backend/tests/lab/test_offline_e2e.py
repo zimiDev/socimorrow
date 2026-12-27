@@ -5,6 +5,8 @@ import io
 import json
 import zipfile
 
+from app.lab.report import WEAK_SUPPORT
+
 from .conftest import wait_runs
 
 
@@ -93,7 +95,7 @@ def test_offline_decision_flow(api):
     assert content["llm_interpretation"]["provider"] == "offline"
     assert content["tournament"]["id"] == tournament["id"]
     for hypothesis in content["hypotheses"]:
-        assert [o["outcome"] in ("supported", "not supported", "inconclusive")
+        assert [o["outcome"] in ("supported", WEAK_SUPPORT, "not supported", "inconclusive")
                 for o in hypothesis["outcomes"]] == [True]
     markdown = api.raw.get(f"/api/lab/reports/{report['id']}?format=md").get_data(as_text=True)
     assert "## Limitations" in markdown and "## Reproducibility manifest" in markdown

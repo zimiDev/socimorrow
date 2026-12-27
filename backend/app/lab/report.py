@@ -27,15 +27,35 @@ LIMITATIONS = [
 REPORT_METRICS = ("mean_opinion", "share_support", "share_oppose", "variance", "consensus", "reach")
 
 
-def hypothesis_outcome(effect: dict | None, direction: str, min_effect: float) -> str:
+# Smallest mean difference treated as practically meaningful when a hypothesis names no
+# minimum effect. Judgement calls; see docs/lab/methodology.md.
+PRACTICAL_THRESHOLDS = {
+    "mean_opinion": 0.02, "median_opinion": 0.02, "share_support": 0.02, "share_oppose": 0.02,
+    "share_neutral": 0.02, "variance": 0.01, "bimodality_coefficient": 0.02, "consensus": 0.02,
+}
+RELATIVE_THRESHOLD = 0.05  # other metrics (counts, depth, usage): share of the baseline mean
+WEAK_SUPPORT = "supported (below practical threshold)"
+
+
+def practical_threshold(metric: str, baseline_mean: float | None) -> float:
+    if metric in PRACTICAL_THRESHOLDS:
+        return PRACTICAL_THRESHOLDS[metric]
+    return RELATIVE_THRESHOLD * abs(baseline_mean or 0.0)
+
+
+def hypothesis_outcome(effect: dict | None, direction: str, min_effect: float,
+                       threshold: float = 0.0) -> str:
     """supported / not supported when the whole 95% CI of the paired difference is on one
-    side of the minimum effect; otherwise inconclusive."""
+    side of the minimum effect; otherwise inconclusive. Without a minimum effect, support
+    for a mean difference smaller than ``threshold`` is marked as such."""
     if not effect or not effect["ci95"]:
         return "inconclusive"
     low, high = effect["ci95"]
     if direction == "decrease":
         low, high = -high, -low
     if low > min_effect:
+        if min_effect == 0 and threshold and abs(effect["difference"]) < threshold:
+            return WEAK_SUPPORT
         return "supported"
     if high < min_effect or (high <= 0 and min_effect == 0):
         return "not supported"
@@ -48,13 +68,16 @@ def _hypotheses(hypotheses: list, comparison: dict) -> list[dict]:
     out = []
     for h in hypotheses:
         targets = [h["scenario_id"]] if h["scenario_id"] else [i for i in by_id if i != baseline]
+        reference = by_id.get(baseline, {}).get("metrics", {}).get(h["metric"], {})
+        threshold = practical_threshold(h["metric"], reference.get("mean"))
         outcomes = []
         for scenario_id in targets:
             entry = by_id.get(scenario_id)
             effect = entry.get("effects_vs_baseline", {}).get(h["metric"]) if entry else None
             outcomes.append({
                 "scenario_id": scenario_id, "scenario": entry["name"] if entry else None,
-                "outcome": hypothesis_outcome(effect, h["direction"], h["min_effect"]),
+                "outcome": hypothesis_outcome(effect, h["direction"], h["min_effect"], threshold),
+                "practical_threshold": threshold if h["min_effect"] == 0 else None,
                 "difference": effect["difference"] if effect else None,
                 "ci95": effect["ci95"] if effect else None,
                 "n_pairs": effect["n_pairs"] if effect else 0, "kind": "estimate",
@@ -107,7 +130,9 @@ def build(experiment: dict, population: dict, hypotheses: list, scenarios: list,
             "design": "replicated runs of each scenario on one population snapshot with shared seeds",
             "statistics": comparison["method"],
             "hypothesis_rule": "supported / not supported when the paired 95% CI lies wholly on one "
-                               "side of the minimum effect, otherwise inconclusive"},
+                               "side of the minimum effect, otherwise inconclusive; with no "
+                               "minimum effect, support for a difference below a practical threshold "
+                               "is marked as such"},
         "population": {
             "label": "synthetic population", "synthetic": True, "id": population["id"],
             "name": population["name"], "size": population["size"], "hash": population["hash"],

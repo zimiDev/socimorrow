@@ -116,17 +116,20 @@ class SQLiteStore:
         finally:
             self._local.depth = 0
 
-    # Identifiers cannot be bound as parameters, so every one is checked against the schema.
-    def _check(self, table: str, columns=()) -> None:
-        known = self._columns.get(table)
-        if known is None or not set(columns) <= known:
+    # Identifiers cannot be bound as parameters, so SQL is built only from the schema's own
+    # names: each caller-supplied one is looked up and the stored string is returned.
+    def _check(self, table: str, columns=()) -> tuple[str, list[str]]:
+        known = next((name for name in self._columns if name == table), None)
+        names = {name: name for name in self._columns.get(known, ())}
+        if known is None or not set(columns) <= names.keys():
             raise ValueError(f"unknown table or column: {table} {sorted(columns)}")
+        return known, [names[column] for column in columns]
 
     def _where(self, table: str, filters: dict | None) -> tuple[str, list]:
         filters = filters or {}
-        self._check(table, filters)
+        _, columns = self._check(table, filters)
         clauses, params = [], []
-        for column, value in filters.items():
+        for column, value in zip(columns, filters.values()):
             if isinstance(value, (list, tuple, set)):
                 marks = ",".join("?" * len(value))
                 clauses.append(f"{column} IN ({marks})")
@@ -149,10 +152,10 @@ class SQLiteStore:
         return data
 
     def insert(self, table: str, row: dict, *, replace: bool = False) -> None:
-        self._check(table, row)
+        table, columns = self._check(table, row)
         verb = "INSERT OR REPLACE" if replace else "INSERT"
         self.connection().execute(
-            f"{verb} INTO {table} ({','.join(row)}) VALUES ({','.join('?' * len(row))})",
+            f"{verb} INTO {table} ({','.join(columns)}) VALUES ({','.join('?' * len(columns))})",
             self._encode(table, row))
 
     def get(self, table: str, row_id: str) -> dict | None:
@@ -162,12 +165,13 @@ class SQLiteStore:
     def find(self, table: str, filters: dict | None = None, *, order: str = "created_at, id",
              limit: int | None = None, offset: int = 0, columns: tuple | None = None) -> list[dict]:
         where, params = self._where(table, filters)
-        self._check(table, [part.split()[0] for part in order.split(",")])
-        if any(len(p.split()) > 2 or (len(p.split()) == 2 and p.split()[1] != "DESC")
-               for p in order.split(",")):
+        parts = [part.split() for part in order.split(",")]
+        table, ordered = self._check(table, [part[0] for part in parts])
+        if any(part[1:] not in ([], ["DESC"]) for part in parts):
             raise ValueError("invalid order")
-        self._check(table, columns or ())
-        sql = f"SELECT {','.join(columns) if columns else '*'} FROM {table}{where} ORDER BY {order}"
+        by = ", ".join(name + (" DESC" if part[1:] else "") for name, part in zip(ordered, parts))
+        _, selected = self._check(table, columns or ())
+        sql = f"SELECT {','.join(selected) if selected else '*'} FROM {table}{where} ORDER BY {by}"
         if limit is not None:
             sql += " LIMIT ? OFFSET ?"
             params += [limit, offset]
@@ -175,18 +179,35 @@ class SQLiteStore:
 
     def count(self, table: str, filters: dict | None = None) -> int:
         where, params = self._where(table, filters)
+        table, _ = self._check(table)
         return self.connection().execute(f"SELECT COUNT(*) FROM {table}{where}", params).fetchone()[0]
 
+    def child_counts(self, column: str, ids: list, tables: tuple) -> dict[str, dict[str, int]]:
+        """``{id: {table: rows with column = id}}`` in one query."""
+        counts = {key: dict.fromkeys(tables, 0) for key in ids}
+        if not counts:
+            return counts
+        queries, params = [], []
+        for requested in tables:
+            table, (key,) = self._check(requested, (column,))
+            where, values = self._where(table, {column: list(counts)})
+            queries.append(f"SELECT '{table}', {key}, COUNT(*) FROM {table}{where} GROUP BY {key}")
+            params += values
+        for table, key, number in self.connection().execute(" UNION ALL ".join(queries), params):
+            counts[key][table] = number
+        return counts
+
     def update(self, table: str, filters: dict, fields: dict) -> int:
-        self._check(table, fields)
+        table, columns = self._check(table, fields)
         where, params = self._where(table, filters)
-        assignments = ",".join(f"{column} = ?" for column in fields)
+        assignments = ",".join(f"{column} = ?" for column in columns)
         return self.connection().execute(
             f"UPDATE {table} SET {assignments}{where}",
             self._encode(table, fields) + params).rowcount
 
     def delete(self, table: str, filters: dict) -> int:
         where, params = self._where(table, filters)
+        table, _ = self._check(table)
         if not where:
             raise ValueError("refusing to delete without a filter")
         return self.connection().execute(f"DELETE FROM {table}{where}", params).rowcount

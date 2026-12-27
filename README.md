@@ -63,7 +63,7 @@ cp .env.example .env   # set SOCIMORROW_USERNAME and SOCIMORROW_PASSWORD
 docker compose up -d --build
 ```
 
-The app is published on `127.0.0.1:3000` only, and the image targets linux/amd64. The Docker setup has not yet been verified for v1.0 (see [limitations](docs/limitations.md)). Production use, reverse proxy, backups and upgrades are covered in the [deployment guide](docs/deployment.md).
+The app is published on `127.0.0.1:3000` only, and the image targets linux/amd64. CI builds and smoke-tests the image; the Compose setup has not been verified (see [limitations](docs/limitations.md)). Production use, reverse proxy, backups and upgrades are covered in the [deployment guide](docs/deployment.md).
 
 ## Using a language model
 
@@ -111,7 +111,7 @@ npm run build                         # frontend build
 (cd frontend && npm run test:e2e:real)  # Playwright, real backend
 ```
 
-Playwright browsers must be installed first. Without the `legacy` extra, legacy backend tests are skipped. The changes for v1.0 have not yet run in GitHub Actions.
+Playwright browsers must be installed first. Without the `legacy` extra, legacy backend tests are skipped. GitHub Actions runs these on pull requests; see [CI status](docs/ci/status.md).
 
 ## Security model
 

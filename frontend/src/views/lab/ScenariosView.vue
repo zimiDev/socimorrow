@@ -36,7 +36,7 @@
           </label>
           <label v-if="row.key && !parameters[row.key]">{{ $t('lab.fields.value') }}<select v-model="row.value"><option :value="true">true</option><option :value="false">false</option></select></label>
           <label v-else>{{ $t('lab.fields.value') }} <span v-if="parameters[row.key]" class="fine">({{ parameters[row.key].join(' – ') }})</span>
-            <input v-model.number="row.value" type="number" step="any" required :min="parameters[row.key]?.[0]" :max="parameters[row.key]?.[1]" />
+            <input v-model.number="row.value" type="number" :step="types[row.key] === 'integer' ? 1 : 'any'" required :min="parameters[row.key]?.[0]" :max="parameters[row.key]?.[1]" />
           </label>
           <button type="button" class="btn secondary" @click="draft.parameters.splice(i, 1)">{{ $t('lab.actions.delete') }}</button>
         </div>
@@ -125,6 +125,7 @@ const load = useLoad(async () => {
   return { scenarios, meta, groups: (active?.spec.groups ?? []).map((g) => g.name) }
 })
 const parameters = computed(() => load.data.value.meta.parameters)
+const types = computed(() => load.data.value.meta.parameter_types)
 
 const action = useAction()
 const reloadAll = async () => {

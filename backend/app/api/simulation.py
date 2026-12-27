@@ -910,9 +910,7 @@ def _get_report_id_for_simulation(simulation_id: str) -> str:
     import json
     from datetime import datetime
     
-    # reports directory path: backend/uploads/reports
-    # __file__ is app/api/simulation.py; go up two levels to backend/
-    reports_dir = os.path.join(os.path.dirname(__file__), '../../uploads/reports')
+    reports_dir = os.path.join(Config.UPLOAD_FOLDER, 'reports')
     if not os.path.exists(reports_dir):
         return None
     
@@ -2171,7 +2169,7 @@ def get_simulation_posts(simulation_id: str):
         offset = request.args.get('offset', 0, type=int)
 
         sim_dir = safe_id_path(
-            os.path.join(os.path.dirname(__file__), '../../uploads/simulations'),
+            Config.OASIS_SIMULATION_DATA_DIR,
             simulation_id,
         )
 
@@ -2245,7 +2243,7 @@ def get_simulation_comments(simulation_id: str):
         offset = request.args.get('offset', 0, type=int)
 
         sim_dir = safe_id_path(
-            os.path.join(os.path.dirname(__file__), '../../uploads/simulations'),
+            Config.OASIS_SIMULATION_DATA_DIR,
             simulation_id,
         )
         

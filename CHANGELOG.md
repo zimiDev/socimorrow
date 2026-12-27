@@ -19,6 +19,9 @@ CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow
 - Evidence-linked decision reports (optional, separately marked language-model narrative), experiment templates and zip/JSON/CSV exports.
 - Provider layer: offline (default), OpenAI-compatible, Anthropic, Gemini and Ollama, with retries, budgets, usage tracking and validated structured output.
 - Experiment-first web UI for the lab.
+- `SOCIMORROW_DATA_DIR` moves the database, uploads and logs.
+- Redirects from the old legacy URLs (`/process/...`, `/simulation/...`, `/report/...`, `/interaction/...`) to `/legacy/...`.
+- Hypotheses without a minimum effect are marked "supported (below practical threshold)" when the difference is negligible.
 - Offline browser Decision Lab demo on a JavaScript port of the engine.
 - Operations: `GET /health` and `GET /ready`, request ids, optional JSON logs, graceful shutdown that checkpoints active runs, and a release workflow that attaches a source-and-UI archive with checksums.
 - Documentation: architecture, engine and lab references, methodology, deployment, providers, troubleshooting, limitations, worked examples, roadmap, Code of Conduct, issue forms and PR template.
@@ -28,6 +31,7 @@ CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow
 - CI workflow definitions: Python/Node matrix, dependency audits, Docker build smoke test, E2E jobs, CodeQL and Dependabot.
 
 ### Changed
+- Fonts are self-hosted; the UI no longer requests Google Fonts.
 - The MiroFish-derived document pipeline is now an optional integration: it needs the `legacy` extra and `SOCIMORROW_ENABLE_LEGACY=true`, otherwise its routes return 503. Its UI moved under `/legacy`.
 - The core install no longer includes camel-oasis, camel-ai, zep-cloud or torch, and starts without LLM or Zep keys.
 - Docker builds the core runtime by default (`WITH_LEGACY=1` adds the pipeline), installs from `uv.lock`, has a HEALTHCHECK and is amd64-only; `requirements*.txt` removed.

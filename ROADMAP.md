@@ -14,17 +14,14 @@ On the development branch:
 * Provider layer (offline, OpenAI-compatible, Anthropic, Gemini, Ollama)
 * The MiroFish-derived pipeline as an optional integration
 * Browser demo, and an internal security audit
-
-## In progress
-
 * Web interface for the Decision Lab
-* Benchmarks, continuous integration and deployment documentation
+* Reproducible benchmarks, continuous integration and deployment documentation
 * Project and contributor documentation
 
 ## Next: verify what exists
 
-* Get CI running on GitHub (currently blocked by an account billing lock)
-* Build and test the Docker image
+* Verify the Docker Compose setup and publish a container image (CI already builds and
+  smoke-tests the image)
 * Test each provider adapter against a real server
 * Verify the optional legacy pipeline end to end
 

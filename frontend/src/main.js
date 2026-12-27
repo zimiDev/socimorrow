@@ -1,3 +1,6 @@
+// Self-hosted fonts (no third-party requests)
+import '@fontsource-variable/inter'
+import '@fontsource-variable/jetbrains-mono'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'

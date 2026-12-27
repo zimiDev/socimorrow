@@ -2,6 +2,10 @@
 
 Status: verified baseline of `main` before the v1.0 "AI Decision Lab" work.
 
+> **Note, 2026-12-27:** this is a historical snapshot and is not rewritten. The account billing
+> lock it describes (CI and Pages blocked, Docker job never started) has since been lifted; for
+> the current state see [CI status](../ci/status.md).
+
 | Item | Value |
 |------|-------|
 | Code audited | `main` at `013edf1` (Merge PR #9). Branch `feature/independent-decision-lab` adds only `docs/architecture/engine-spec.md` (`b3b5b53`, docs only). |

@@ -74,3 +74,21 @@ def test_store_uses_wal_and_foreign_keys(tmp_path):
     with pytest.raises(ValueError):
         store.find("workspaces", {"name; DROP TABLE runs": 1})
     store.close()
+
+
+@pytest.mark.parametrize("call", [
+    lambda s: s.update("workspaces", {"id": "x"}, {"name = 'x', id": "y"}),
+    lambda s: s.update("nope", {"id": "x"}, {"name": "y"}),
+    lambda s: s.find("workspaces", columns=("id, sql",)),
+    lambda s: s.find("workspaces", {"1=1 OR id": "x"}),
+    lambda s: s.find("workspaces", order="name; DROP TABLE runs"),
+    lambda s: s.count("sqlite_master; --"),
+    lambda s: s.delete("workspaces", {"nope": "x"}),
+    lambda s: s.insert("workspaces", {"nope": "x"}),
+    lambda s: s.child_counts("nope", ["x"], ("runs",)),
+])
+def test_identifiers_outside_the_schema_are_refused(tmp_path, call):
+    store = SQLiteStore(str(tmp_path / "lab.sqlite3"))
+    with pytest.raises(ValueError):
+        call(store)
+    store.close()

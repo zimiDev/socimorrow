@@ -11,6 +11,15 @@ Checked 2026-12-27 against `zimiDev/socimorrow` with `gh`. No runs were re-run.
 - Those successes are for the code on GitHub. **This branch is not pushed, so neither its
   code nor its workflow changes have run on GitHub Actions.**
 
+## Update 2026-12-27: pull request #12
+
+The branch has since been pushed and opened as draft pull request #12. At `51dc3f5` all CI jobs
+passed (lint, core and legacy tests, frontend builds, both E2E jobs, dependency audit, Docker
+build and smoke test) and both CodeQL analyses ran, but the CodeQL results check failed with two
+new alerts: `backend/app/lab/store.py` (SQL built from user input, high) and
+`backend/app/api/lab.py` (exception text in a response, medium). Both have code changes made
+after `51dc3f5`; neither those changes nor any later commit has run. The sections below describe the state before the push.
+
 ## Failed runs (all of them, 2026-12-25 10:30 to 2026-12-26 12:45 UTC)
 
 | Workflow | Failed | Cause |

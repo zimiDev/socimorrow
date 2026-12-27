@@ -12,6 +12,8 @@ import logging
 from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 
+from ..runtime import data_path
+
 
 def _ensure_utf8_stdout():
     """
@@ -27,8 +29,7 @@ def _ensure_utf8_stdout():
 
 
 # Log directory
-LOG_DIR = os.environ.get('LOG_DIR') or os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'logs')
+LOG_DIR = os.environ.get('LOG_DIR') or data_path('logs')
 
 # Set per HTTP request by the app factory
 request_id_var: contextvars.ContextVar = contextvars.ContextVar('request_id', default=None)

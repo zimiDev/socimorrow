@@ -21,21 +21,21 @@ multi-tenant one.
 
 | Method and path | Purpose |
 |---|---|
-| GET `/meta` | versions, limits, metric names and kinds, parameter bounds |
+| GET `/meta` | versions, limits, metric names and kinds, parameter bounds and `parameter_types` (`integer`, `number`, `boolean`) |
 | GET `/templates`, `/templates/<key>` | experiment templates |
 | GET `/population-templates` | population templates (synthetic) |
 | GET `/providers` | providers without secrets; which one is active |
 | POST `/providers/test` | `{provider?}`; one tiny request |
 | GET, POST `/workspaces` | `{name, description?}` |
 | GET, PATCH, DELETE `/workspaces/<ws>` | delete only when empty |
-| GET, POST `/experiments` | list filters `workspace_id`, `status`; create below |
+| GET, POST `/experiments` | list filters `workspace_id`, `status`, items carry `counts` of runs, scenarios and reports; create below |
 | GET, PATCH, DELETE `/experiments/<exp>` | delete needs no active runs |
 | POST `/experiments/<exp>/clone` | `{title?}`; copies the design, not the results |
 | POST `/experiments/<exp>/archive` | read-only until resumed; needs no active runs |
 | POST `/experiments/<exp>/resume` | unarchive and requeue paused runs |
 | GET, POST `/experiments/<exp>/hypotheses` | `{statement, metric, direction, scenario_id?, min_effect?}` |
 | PATCH, DELETE `/hypotheses/<hyp>` | |
-| POST `/populations/preview` | `{template or spec, size?, seed?}`; stores nothing |
+| POST `/populations/preview` | `{template or spec, size?, seed?}`; stores nothing; `stats.opinion_histogram` has 20 equal bins over [-1, 1] |
 | GET, POST `/experiments/<exp>/populations` | same body plus `name?`; the newest becomes active |
 | GET `/populations/<pop>` | spec, statistics, snapshot hash |
 | GET `/populations/<pop>/agents` | snapshot rows (`limit` up to 1000) |
@@ -53,7 +53,7 @@ multi-tenant one.
 | GET `/runs/<run>/metrics` | per-tick rows and final metrics; `format=csv` |
 | GET `/experiments/<exp>/compare` | `format=json or csv` |
 | GET, POST `/experiments/<exp>/tournaments` | `{objectives?, scenario_ids?, bootstrap?, seed?}` |
-| GET `/tournaments/<tour>` | `format=json or csv` |
+| GET `/tournaments/<tour>` | `format=json or csv`; `outdated` (here and in the list) is true when a ranked run is no longer part of the current results |
 | GET, POST `/experiments/<exp>/reports` | `{tournament_id?, narrative?}` |
 | GET `/reports/<rep>` | `format=json or md` |
 | GET `/experiments/<exp>/export` | `format=zip` (default), `json`, `csv` |
@@ -94,7 +94,7 @@ flushed at checkpoints and when a run stops, so it can trail `progress`.
 
 Providers are configured **only** through server environment variables (`SOCIMORROW_PROVIDER` and
 the provider's key and URL, see `docs/providers.md`). Version 1 accepts no key or base URL over the
-API. Limits and `LAB_DB_PATH` are listed in `.env.example`.
+API. Limits, `LAB_DB_PATH` and `SOCIMORROW_DATA_DIR` are listed in `.env.example`.
 
 Storage lives next to `LAB_DB_PATH` (default `backend/data/`): `lab.sqlite3` (WAL),
 `events/<run_id>.jsonl`, `checkpoints/<run_id>.json` (removed when a run completes or is

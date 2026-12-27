@@ -26,7 +26,7 @@
 
     <p v-if="!current" class="state">{{ $t('lab.tournament.empty') }}</p>
     <template v-else>
-      <p v-if="stale" class="notice" role="status">{{ $t('lab.tournament.stale') }}</p>
+      <p v-if="current.outdated" class="notice" role="status">{{ $t('lab.tournament.stale') }}</p>
       <section class="panel" aria-labelledby="h-rank">
         <div class="panel-head">
           <h2 id="h-rank">{{ $t('lab.tournament.ranking') }} <KindTag kind="estimate" /></h2>
@@ -98,7 +98,7 @@
 import { computed, inject, ref, shallowRef } from 'vue'
 import lab, { saveBlob } from '../../api/lab'
 import { useAction, useLoad } from '../../utils/useLoad'
-import { dominanceMatrix, formatCi, formatNumber, formatPercent, isStale } from '../../utils/labData'
+import { dominanceMatrix, formatCi, formatNumber, formatPercent } from '../../utils/labData'
 import AsyncState from '../../components/lab/AsyncState.vue'
 import Disclaimer from '../../components/lab/Disclaimer.vue'
 import Evidence from '../../components/lab/Evidence.vue'
@@ -110,18 +110,14 @@ const row = (o = {}) => ({ uid: ++uid, metric: o.metric ?? 'mean_opinion', direc
 const objectives = ref((ctx.experiment.value.objectives.length ? ctx.experiment.value.objectives : [undefined]).map(row))
 const bootstrap = ref(1000)
 const current = shallowRef(null)
-const comparison = shallowRef(null)
 
 const load = useLoad(async () => {
   const [meta, list] = await Promise.all([lab.meta(), lab.tournaments(ctx.id)])
   list.sort((a, b) => b.created_at.localeCompare(a.created_at))
   current.value = list.length ? await lab.tournament(list[0].id) : null
-  // Only used to flag outdated tournaments; 409 means there are no current results
-  comparison.value = list.length ? await lab.compare(ctx.id).catch((e) => e.response?.status === 409 ? { scenarios: [] } : null) : null
   return { list, metrics: Object.keys(meta.metrics).filter((m) => m !== 'time_to_consensus') }
 })
 const result = computed(() => current.value.result)
-const stale = computed(() => !!comparison.value && isStale(current.value, comparison.value))
 const matrix = computed(() => dominanceMatrix(result.value.trade_offs))
 const rankText = (s) => s.rank_probability.map((p, r) => `#${r + 1} ${formatPercent(p)}`).join(', ')
 
@@ -136,7 +132,6 @@ const run = () => running.run(async () => {
   const created = await lab.createTournament(ctx.id, body)
   load.data.value = { ...load.data.value, list: [created, ...load.data.value.list] }
   current.value = created
-  comparison.value = null
   await ctx.refresh()
 })
 const csv = () => running.run(async () => saveBlob(await lab.tournamentCsv(current.value.id), `${current.value.id}.csv`))

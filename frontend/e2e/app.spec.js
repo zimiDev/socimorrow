@@ -210,3 +210,17 @@ test('a disabled legacy pipeline is explained', async ({ page }) => {
   await page.goto('/legacy/process/proj_e2e')
   await expect(page.getByRole('alert')).toContainText('It is optional')
 })
+
+test('old legacy URLs redirect under /legacy and keep the query', async ({ page }) => {
+  await mockApi(page)
+  for (const [from, to] of [
+    ['/process/proj_e2e', '/legacy/process/proj_e2e'],
+    ['/simulation/sim_e2e', '/legacy/simulation/sim_e2e'],
+    ['/simulation/sim_e2e/start?maxRounds=5', '/legacy/simulation/sim_e2e/start?maxRounds=5'],
+    ['/report/report_e2e', '/legacy/report/report_e2e'],
+    ['/interaction/report_e2e', '/legacy/interaction/report_e2e']
+  ]) {
+    await page.goto(from)
+    await expect.poll(() => page.url().replace(/^https?:\/\/[^/]+/, ''), { message: from }).toBe(to)
+  }
+})
