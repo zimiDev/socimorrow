@@ -9,8 +9,9 @@ This program is a modified version of MiroFish.
 The original authors retain copyright in their work. SociMorrow was first
 modified and released on 2026-12-25; CHANGELOG.md lists the changes.
 
-The simulation engine is OASIS by CAMEL-AI:
+The optional legacy pipeline (off by default) simulates with OASIS by CAMEL-AI:
   https://github.com/camel-ai/oasis
+The default Decision Lab uses SociMorrow's own engine (backend/app/engine).
 
 SociMorrow as a whole is licensed under the GNU Affero General Public
 License v3.0. See LICENSE.
