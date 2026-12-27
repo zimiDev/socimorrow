@@ -4,7 +4,7 @@ All notable changes to SociMorrow are documented here.
 
 ## [Unreleased]
 
-Work towards v0.2.0. Not released yet; remote CI has not run (GitHub Actions unavailable on this account).
+Work towards v0.2.0. Not released yet. On 2026-12-26, the main-branch [CI #27](https://github.com/zimiDev/socimorrow/actions/runs/51986558352) and [CodeQL #10](https://github.com/zimiDev/socimorrow/actions/runs/51986558311) passed at commit `e411e04`. CI includes a Docker smoke test and mocked-API E2E tests; it does not establish a successful live LLM/OASIS/Zep simulation or validate real-world predictions.
 
 ### Security
 - Strict id validation and contained paths everywhere; recursive error redaction (no tracebacks or raw exception text in responses, tasks or state files); escaping markdown renderer and CSP against stored XSS; Host allowlist (`TRUSTED_HOSTS`) against DNS rebinding; rate limits for expensive endpoints and failed logins; parameter bounds; graph reads limited to local projects; report chat history filtering; upload checks (PDF magic bytes, size, page and text caps); LLM client timeouts.
