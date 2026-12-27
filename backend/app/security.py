@@ -1,5 +1,6 @@
 """Single-operator safeguards. Not a multi-tenant authorization layer."""
 import hmac
+import threading
 from urllib.parse import urlsplit
 
 from flask import g, jsonify, request
@@ -81,11 +82,14 @@ def configure_security(app):
     expensive = bucket_from_env("RATE_LIMIT_EXPENSIVE", "30/60")
     auth_failures = bucket_from_env("RATE_LIMIT_AUTH", "10/60")
     app.extensions["rate_limits"] = {"expensive": expensive, "auth": auth_failures}
+    # Makes "is this client blocked, check the password, count the failure" one step,
+    # so parallel guesses cannot all pass the check before any of them is counted.
+    auth_lock = threading.Lock()
     CORS(app, resources={r"/api/*": {"origins": allowed}}, supports_credentials=True)
 
     @app.before_request
     def authorize():
-        if request.path == "/health":
+        if request.path in ("/health", "/ready"):
             return None
         # Host check first: a DNS-rebound page is "same origin" with itself.
         if _hostname(request.host) not in trusted:
@@ -102,22 +106,23 @@ def configure_security(app):
         username = app.config.get("ACCESS_USERNAME", "")
         password = app.config.get("ACCESS_PASSWORD", "")
         if username or password:
-            attempted = "Authorization" in request.headers
-            limits = app.extensions["rate_limits"]["auth"]
-            if attempted and limits and (wait := limits.retry_after(client)):
-                return _too_many(wait)
-            auth = request.authorization
-            valid = auth and auth.type == "basic" and username and password
-            if valid:
-                valid_user = hmac.compare_digest((auth.username or "").encode(), username.encode())
-                valid_pass = hmac.compare_digest((auth.password or "").encode(), password.encode())
-                valid = valid_user and valid_pass
-            if not valid:
-                if attempted and limits:
-                    limits.consume(client)
-                return jsonify(success=False, error="Authentication required"), 401, {
-                    "WWW-Authenticate": 'Basic realm="SociMorrow", charset="UTF-8"'
-                }
+            with auth_lock:
+                attempted = "Authorization" in request.headers
+                limits = app.extensions["rate_limits"]["auth"]
+                if attempted and limits and (wait := limits.retry_after(client)):
+                    return _too_many(wait)
+                auth = request.authorization
+                valid = auth and auth.type == "basic" and username and password
+                if valid:
+                    valid_user = hmac.compare_digest((auth.username or "").encode(), username.encode())
+                    valid_pass = hmac.compare_digest((auth.password or "").encode(), password.encode())
+                    valid = valid_user and valid_pass
+                if not valid:
+                    if attempted and limits:
+                        limits.consume(client)
+                    return jsonify(success=False, error="Authentication required"), 401, {
+                        "WWW-Authenticate": 'Basic realm="SociMorrow", charset="UTF-8"'
+                    }
         limits = app.extensions["rate_limits"]["expensive"]
         if limits and request.method == "POST" and request.path.rstrip("/") in EXPENSIVE_PATHS:
             if wait := limits.consume(client):

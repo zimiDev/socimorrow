@@ -1,0 +1,31 @@
+name: Research question
+description: A question about models, methodology, validity or an experiment design
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        SociMorrow results are synthetic and the models are not calibrated (see
+        docs/limitations.md). Do not include private or personal data.
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Experiment design
+      description: Population, baseline, alternatives, interventions, objectives, seeds and replicates.
+  - type: textarea
+    id: assumptions
+    attributes:
+      label: Assumptions and evidence
+      description: Literature or data behind the model or parameter choices you are asking about.
+  - type: textarea
+    id: help
+    attributes:
+      label: What would answer it?
+    validations:
+      required: true

@@ -1,21 +1,23 @@
 #!/bin/sh
-# Start the image with dummy credentials and wait for /health. No external calls are made.
+# Start the image with dummy credentials and run lab_smoke.py against it
+# (/health, /ready, UI, an offline experiment). No external calls are made.
 set -eu
 image="$1"
+port="${SMOKE_PORT:-3000}"
 name=socimorrow-smoke
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
-docker run -d --name "$name" -p 127.0.0.1:3000:3000 \
-  -e LLM_API_KEY=dummy -e ZEP_API_KEY=dummy \
-  -e SOCIMORROW_USERNAME=ci -e SOCIMORROW_PASSWORD=ci-smoke-password-not-secret \
-  "$image" >/dev/null
-i=0
-while [ "$i" -lt 60 ]; do
-  if curl -fsS http://127.0.0.1:3000/health; then
-    echo
-    exit 0
-  fi
-  i=$((i + 1))
-  sleep 2
-done
-docker logs "$name"
-exit 1
+export SOCIMORROW_USERNAME=ci SOCIMORROW_PASSWORD=ci-smoke-password-not-secret
+docker run -d --name "$name" -p "127.0.0.1:$port:3000" \
+  -e SOCIMORROW_USERNAME -e SOCIMORROW_PASSWORD "$image" >/dev/null
+if ! python3 "$(dirname "$0")/lab_smoke.py" "http://127.0.0.1:$port"; then
+  docker logs "$name"
+  exit 1
+fi
+# SIGTERM must stop the server cleanly.
+docker stop --time 30 "$name" >/dev/null
+code=$(docker inspect -f '{{.State.ExitCode}}' "$name")
+if [ "$code" != 0 ]; then
+  docker logs "$name"
+  echo "container exited with $code after SIGTERM"
+  exit 1
+fi

@@ -1069,35 +1069,14 @@ Important:
         return profiles
     
     def _print_generated_profile(self, entity_name: str, entity_type: str, profile: OasisAgentProfile):
-        """Print the generated persona to the console in real time (full content, untruncated)"""
+        """Announce a generated persona; its personal attributes are never printed"""
         separator = "-" * 70
-        
-        # Build the full output (untruncated)
-        topics_str = ', '.join(profile.interested_topics) if profile.interested_topics else 'None'
-        
-        output_lines = [
+        print("\n".join([
             f"\n{separator}",
             t('progress.profileGenerated', name=entity_name, type=entity_type),
-            f"{separator}",
-            f"Username: {profile.user_name}",
-            f"",
-            f"[Bio]",
-            f"{profile.bio}",
-            f"",
-            f"[Detailed Persona]",
-            f"{profile.persona}",
-            f"",
-            f"[Basic Attributes]",
-            f"Age: {profile.age} | Gender: {profile.gender} | MBTI: {profile.mbti}",
-            f"Occupation: {profile.profession} | Country: {profile.country}",
-            f"Topics of interest: {topics_str}",
-            separator
-        ]
-        
-        output = "\n".join(output_lines)
-        
-        # Print to the console only (to avoid duplication, the logger no longer outputs the full content)
-        print(output)
+            "Profile details redacted; see the saved profiles file.",
+            separator,
+        ]))
     
     def save_profiles(
         self,

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,8 +14,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      # Syntax errors and undefined names only; the code base has no wider ruff configuration.
+      - name: ruff
+        run: uvx ruff@0.17.7 check --isolated --select E9,F63,F7,F82 backend .github/scripts
+      - name: actionlint
+        run: uvx --from actionlint-py actionlint
+
   backend:
-    name: Backend tests (Python ${{ matrix.python }})
+    name: Backend core tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -30,10 +45,34 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
-      - name: Install dependencies (from uv.lock; CPU torch on Linux)
+      - name: Install core dependencies (from uv.lock)
         run: uv sync --frozen
+      - name: Run tests (legacy tests are skipped)
+        run: uv run --frozen python -m pytest tests -q -rs
+
+  backend-legacy:
+    name: Backend full tests with legacy (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install dependencies (from uv.lock; CPU torch on Linux)
+        run: uv sync --frozen --extra legacy
+      - name: Check the legacy extra is complete (otherwise its tests would be skipped)
+        run: uv run --frozen --extra legacy python -c "from app.legacy import missing_dependencies as m; assert not m(), m()"
       - name: Run tests
-        run: uv run --frozen python -m pytest tests -q
+        run: uv run --frozen --extra legacy python -m pytest tests -q
 
   frontend:
     name: Frontend build (Node ${{ matrix.node }})
@@ -72,13 +111,18 @@ jobs:
       - name: npm audit (frontend)
         run: npm audit --audit-level=high
         working-directory: frontend
-      - name: pip-audit (locked runtime dependencies)
+      - name: pip-audit (core runtime, no exceptions)
         run: |
           uv export --project backend --frozen --no-dev --no-hashes --no-emit-project \
-            | sed 's/+cpu//' > "$RUNNER_TEMP/requirements.txt"
+            > "$RUNNER_TEMP/core.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/core.txt" --no-deps --disable-pip
+      - name: pip-audit (with the legacy extra)
+        run: |
+          uv export --project backend --frozen --no-dev --no-hashes --no-emit-project --extra legacy \
+            | sed 's/+cpu//' > "$RUNNER_TEMP/legacy.txt"
           ignores=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/^/--ignore-vuln /' .github/pip-audit-ignore.txt)
           # shellcheck disable=SC2086
-          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip $ignores
+          uvx pip-audit -r "$RUNNER_TEMP/legacy.txt" --no-deps --disable-pip $ignores
 
   docker:
     name: Docker build and smoke test (amd64)
@@ -95,12 +139,15 @@ jobs:
           tags: socimorrow:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Smoke test /health (dummy credentials)
+      - name: Smoke test (health, ready, UI, offline experiment, SIGTERM)
         run: sh .github/scripts/smoke-test.sh socimorrow:ci
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (mocked API)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -108,9 +155,38 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Run Playwright
-        working-directory: frontend
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  e2e-real:
+    name: End-to-end tests (real core backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('frontend/playwright.real.config.mjs') != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        if: hashFiles('frontend/playwright.real.config.mjs') != ''
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Run Playwright against the real backend
+        if: hashFiles('frontend/playwright.real.config.mjs') != ''
+        shell: bash
         run: |
+          uv sync --frozen --project backend
+          cd frontend
           npm ci
           npx playwright install --with-deps chromium
-          npm run test:e2e
+          npm run test:e2e:real | tee "$RUNNER_TEMP/e2e-real.log"
+          # The spec skips itself when the backend cannot start; that must not pass in CI.
+          if grep -qE '[0-9]+ skipped' "$RUNNER_TEMP/e2e-real.log"; then
+            echo "real end-to-end tests were skipped"
+            exit 1
+          fi

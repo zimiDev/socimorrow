@@ -1,5 +1,11 @@
 # SociMorrow launch kit
 
+> **Archived: v0.1 material, not to be published as is.** It describes the earlier
+> document-to-simulation pipeline (needing LLM and Zep keys), which is now optional. Version 1.0
+> is an AI Decision Lab that runs offline without keys: replicated multi-agent experiments on
+> synthetic, uncalibrated populations. It does not forecast real opinion. Use the
+> [README](../../README.md) for current positioning.
+
 ## Release gate
 
 - [ ] Verify new CI run is green (backend and frontend).

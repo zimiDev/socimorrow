@@ -1,7 +1,24 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
+import LabShell from '../views/lab/LabShell.vue'
+import LabDashboard from '../views/lab/LabDashboard.vue'
 
-// Workflow views are code-split; only the home page is in the entry chunk
+// Everything but the lab dashboard is code-split
+const ExperimentLayout = () => import('../views/lab/ExperimentLayout.vue')
+const SettingsView = () => import('../views/lab/SettingsView.vue')
+const labPages = {
+  builder: ['', () => import('../views/lab/BuilderView.vue')],
+  population: ['population', () => import('../views/lab/PopulationView.vue')],
+  scenarios: ['scenarios', () => import('../views/lab/ScenariosView.vue')],
+  run: ['run', () => import('../views/lab/MonitorView.vue')],
+  tournament: ['tournament', () => import('../views/lab/TournamentView.vue')],
+  compare: ['compare', () => import('../views/lab/CompareView.vue')],
+  dynamics: ['dynamics', () => import('../views/lab/DynamicsView.vue')],
+  risk: ['risk', () => import('../views/lab/RiskView.vue')],
+  report: ['report', () => import('../views/lab/ReportView.vue')]
+}
+
+// Legacy document pipeline (needs Zep and LLM keys)
+const Home = () => import('../views/Home.vue')
 const Process = () => import('../views/MainView.vue')
 const SimulationView = () => import('../views/SimulationView.vue')
 const SimulationRunView = () => import('../views/SimulationRunView.vue')
@@ -12,39 +29,53 @@ const NotFound = () => import('../views/NotFound.vue')
 const routes = [
   {
     path: '/',
-    name: 'Home',
-    component: Home
+    component: LabShell,
+    children: [
+      { path: '', name: 'lab-dashboard', component: LabDashboard },
+      { path: 'settings', name: 'lab-settings', component: SettingsView },
+      {
+        path: 'experiments/:id',
+        component: ExperimentLayout,
+        children: Object.entries(labPages).map(([name, [path, component]]) => ({ path, name: `lab-${name}`, component }))
+      }
+    ]
   },
+  { path: '/legacy', name: 'Home', component: Home },
   {
-    path: '/process/:projectId',
+    path: '/legacy/process/:projectId',
     name: 'Process',
     component: Process,
     props: true
   },
   {
-    path: '/simulation/:simulationId',
+    path: '/legacy/simulation/:simulationId',
     name: 'Simulation',
     component: SimulationView,
     props: true
   },
   {
-    path: '/simulation/:simulationId/start',
+    path: '/legacy/simulation/:simulationId/start',
     name: 'SimulationRun',
     component: SimulationRunView,
     props: true
   },
   {
-    path: '/report/:reportId',
+    path: '/legacy/report/:reportId',
     name: 'Report',
     component: ReportView,
     props: true
   },
   {
-    path: '/interaction/:reportId',
+    path: '/legacy/interaction/:reportId',
     name: 'Interaction',
     component: InteractionView,
     props: true
   },
+  // Bookmarks from before the legacy pipeline moved under /legacy
+  ...['/process/:id', '/simulation/:id', '/simulation/:id/start', '/report/:id', '/interaction/:id'].map((path) => ({
+    path,
+    redirect: (to) => ({ path: `/legacy${to.path}`, query: to.query, hash: to.hash })
+  })),
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

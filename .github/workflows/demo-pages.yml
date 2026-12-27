@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - frontend/public/demo/**
+      - frontend/tests/demo*.mjs
+      - .github/workflows/demo-pages.yml
 permissions:
   contents: read
   pages: write
@@ -24,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Test demo
-        run: node --test frontend/tests/demo.test.mjs
+        run: node --test frontend/tests/demo.test.mjs frontend/tests/demo_engine.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
