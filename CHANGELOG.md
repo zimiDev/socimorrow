@@ -8,6 +8,8 @@ All notable changes to SociMorrow are documented here.
 
 SociMorrow becomes an AI Decision Lab for multi-agent decision experimentation, with its own simulation engine. Results come from synthetic, uncalibrated models and are not forecasts of real opinion.
 
+CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow/actions/runs/51986558352) and [CodeQL #10](https://github.com/zimiDev/socimorrow/actions/runs/51986558311) passed at `e411e04` (v0.1.x code). The v1.0 changes are verified by the CI run on their pull request.
+
 ### Added
 - Native event-driven multi-agent engine (`backend/app/engine`), independent of the legacy stack: seeded PCG32 randomness, four network types, synthetic populations, rule-based behaviour, bounded-confidence influence, diffusion, interventions, budgets, pause/resume/cancel, checkpoints and crash recovery.
 - Decision Lab domain layer and `/api/lab`, stored in SQLite with versioned migrations: workspaces, experiments, hypotheses, population snapshots, scenarios, interventions and replicated runs.

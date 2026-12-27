@@ -26,9 +26,9 @@ RUN uv sync --frozen --no-dev --no-install-project --no-cache \
     $([ "$WITH_LEGACY" = "1" ] && echo "--extra legacy")
 # The app runs from source (python serve.py), so the project itself is not installed.
 COPY backend ./
-COPY --from=frontend /src/frontend/dist /app/frontend/dist
-# Message catalogues read by the legacy pipeline.
+# The backend loads the shared language registry and translations from /app/locales.
 COPY locales /app/locales
+COPY --from=frontend /src/frontend/dist /app/frontend/dist
 RUN useradd -m -u 10001 socimorrow \
     && mkdir -p uploads logs log data .cache/huggingface \
     && chown -R socimorrow:socimorrow uploads logs log data .cache
