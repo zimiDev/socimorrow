@@ -77,7 +77,7 @@ def route(rule: str, method: str = "GET", status: int = 200, limited: bool = Fal
                     return result
                 return jsonify(success=True, data=result), status
             except LabError as error:
-                return _fail(str(error), error.status)
+                return _fail(error.public_message, error.status)
             except Exception:
                 return internal_error_response()
 
@@ -144,7 +144,8 @@ def meta():
                 "max_agents", "max_ticks", "max_replicates", "max_scenarios",
                 "max_concurrent_runs", "max_queued_runs")},
             "metrics": models.OUTCOME_METRICS,
-            "parameters": {k: v and list(v) for k, v in models.PARAMETER_BOUNDS.items()}}
+            "parameters": {k: v and list(v) for k, v in models.PARAMETER_BOUNDS.items()},
+            "parameter_types": {k: models.parameter_type(k) for k in models.PARAMETER_BOUNDS}}
 
 
 @route("/templates")
@@ -225,7 +226,7 @@ def delete_workspace(workspace_id):
 @route("/experiments")
 def list_experiments():
     filters = {k: v for k in ("workspace_id", "status") if (v := request.args.get(k))}
-    return listing("experiments", filters)
+    return service().experiments(filters, *paging())
 
 
 @route("/experiments", "POST", 201)
@@ -431,9 +432,7 @@ def compare(experiment_id):
 
 @route("/experiments/<experiment_id>/tournaments")
 def list_tournaments(experiment_id):
-    service().experiment(experiment_id)
-    return listing("tournaments", {"experiment_id": experiment_id},
-                   columns=("id", "experiment_id", "objectives", "created_at"))
+    return service().tournaments(experiment_id, *paging())
 
 
 @route("/experiments/<experiment_id>/tournaments", "POST", 201, limited=True)

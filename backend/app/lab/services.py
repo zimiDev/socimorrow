@@ -9,6 +9,8 @@ import sqlite3
 import uuid
 from statistics import fmean, pstdev
 
+import numpy as np
+
 from ..engine import ENGINE_VERSION, PopulationEngine, Scenario, parameter_sweep
 from ..engine.events import canonical_json
 from ..lifecycle import is_shutting_down
@@ -20,12 +22,18 @@ from .runs import ACTIVE, RunManager, final_outcomes, load_population
 from .store import SQLiteStore
 
 DEFAULT_BOOTSTRAP = 1000
+# The bins of the population histogram: equal width over [-1, 1], upper edge included.
+HISTOGRAM_BINS = 20
 
 logger = logging.getLogger("socimorrow.lab")
 
 
 def digest(value) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
+
+
+def opinion_histogram(opinions) -> list[int]:
+    return [int(n) for n in np.histogram(opinions, bins=HISTOGRAM_BINS, range=(-1.0, 1.0))[0]]
 
 
 def population_stats(population) -> dict:
@@ -45,6 +53,7 @@ def population_stats(population) -> dict:
         "opinion": {"mean": fmean(opinions), "sd": pstdev(opinions),
                     "share_support": sum(o > 0.2 for o in opinions) / len(opinions),
                     "share_oppose": sum(o < -0.2 for o in opinions) / len(opinions)},
+        "opinion_histogram": opinion_histogram(opinions),
         "traits": {t: {"mean": fmean(a.traits[t] for a in agents)} for t in agents[0].traits},
         "network": {"edges": population.network.edge_count, "mean_followers": fmean(degrees),
                     "max_followers": max(degrees)},
@@ -178,6 +187,14 @@ class LabService:
                 self._insert_population(row, template["population"], spec, row["base_seed"])
         self.refresh_status(row["id"])
         return self.experiment(row["id"])
+
+    def experiments(self, filters: dict, offset: int, limit: int) -> dict:
+        page = self.page("experiments", filters, offset, limit)
+        counts = self.store.child_counts("experiment_id", [e["id"] for e in page["items"]],
+                                         ("runs", "scenarios", "reports"))
+        for row in page["items"]:
+            row["counts"] = counts[row["id"]]
+        return page
 
     def experiment(self, experiment_id: str) -> dict:
         row = self._get("experiments", experiment_id, "Experiment")
@@ -353,7 +370,11 @@ class LabService:
 
     def population(self, population_id: str) -> dict:
         row = self._get("populations", population_id, "Population")
-        row.pop("snapshot")
+        snapshot = row.pop("snapshot")
+        # Populations stored before the histogram was part of the statistics
+        if "opinion_histogram" not in row["stats"]:
+            row["stats"]["opinion_histogram"] = opinion_histogram(
+                [a["opinion"] for a in snapshot["agents"]])
         row["synthetic"] = True
         return row
 
@@ -665,28 +686,40 @@ class LabService:
 
     # ---------------------------------------------------------------- analysis
 
-    def run_data(self, experiment: dict) -> list[dict]:
-        """Comparable completed runs per scenario: same population, configuration, engine,
-        agent policy and current scenario definition; latest run per seed."""
+    def _current_runs(self, experiment: dict, columns: tuple | None = None):
+        """Comparable completed runs as ``(scenario, {seed: run})``: same population,
+        configuration, engine, agent policy and current scenario definition; latest run per seed."""
         if not experiment["population_id"]:
-            return []
-        population = self._get("populations", experiment["population_id"], "Population")
-        conditions = self._conditions_hash(experiment, population["hash"])
+            return
+        found = self.store.find("populations", {"id": experiment["population_id"]},
+                                columns=("hash",))
+        if not found:
+            raise LabError("Population not found", 404)
+        conditions = self._conditions_hash(experiment, found[0]["hash"])
         completed = self.store.find("runs", {
             "experiment_id": experiment["id"], "status": "completed",
-            "conditions_hash": conditions}, order="finished_at, id")
+            "conditions_hash": conditions}, order="finished_at, id", columns=columns)
         if not completed:
-            return []
+            return
         policy = completed[-1]["agent_policy"]
         seeds = range(experiment["base_seed"], experiment["base_seed"] + self.settings.max_replicates)
-        out = []
         for scenario in self.scenarios(experiment["id"]):
             current = self._scenario_hash(scenario)
             latest = {r["seed"]: r for r in completed
                       if r["scenario_id"] == scenario["id"] and r["scenario_hash"] == current
                       and r["agent_policy"] == policy and r["seed"] in seeds}
-            if not latest:
-                continue
+            if latest:
+                yield scenario, latest
+
+    def _current_run_ids(self, experiment_id: str) -> set[str]:
+        experiment = self._get("experiments", experiment_id, "Experiment")
+        columns = ("id", "seed", "scenario_id", "scenario_hash", "agent_policy")
+        return {run["id"] for _, latest in self._current_runs(experiment, columns)
+                for run in latest.values()}
+
+    def run_data(self, experiment: dict) -> list[dict]:
+        out = []
+        for scenario, latest in self._current_runs(experiment):
             runs = {}
             for seed, run in latest.items():
                 metric_ids = {m["name"]: m["id"] for m in
@@ -727,10 +760,24 @@ class LabService:
         row = {**models.stamp("tournament"), "experiment_id": experiment_id,
                "objectives": objectives, "result": result}
         self.store.insert("tournaments", row)
-        return row
+        return {**row, "outdated": False}
+
+    @staticmethod
+    def _outdated(tournament: dict, current: set[str]) -> bool:
+        """True when a run the tournament ranked is no longer part of the current results."""
+        return any(not set(s["run_ids"]) <= current for s in tournament["result"]["strategies"])
 
     def tournament(self, tournament_id: str) -> dict:
-        return self._get("tournaments", tournament_id, "Tournament")
+        row = self._get("tournaments", tournament_id, "Tournament")
+        row["outdated"] = self._outdated(row, self._current_run_ids(row["experiment_id"]))
+        return row
+
+    def tournaments(self, experiment_id: str, offset: int, limit: int) -> dict:
+        current = self._current_run_ids(experiment_id)
+        page = self.page("tournaments", {"experiment_id": experiment_id}, offset, limit)
+        page["items"] = [{**{k: t[k] for k in ("id", "experiment_id", "objectives", "created_at")},
+                          "outdated": self._outdated(t, current)} for t in page["items"]]
+        return page
 
     def create_report(self, experiment_id: str, data: dict) -> dict:
         experiment = self._writable(experiment_id)
@@ -742,18 +789,15 @@ class LabService:
         # A tournament is only cited if all of its runs belong to the current results.
         current = {r["run_id"] for s in entries for r in s["runs"].values()}
 
-        def fresh(tournament):
-            return all(set(s["run_ids"]) <= current for s in tournament["result"]["strategies"])
-
         if data.get("tournament_id"):
-            chosen = self.tournament(data["tournament_id"])
+            chosen = self._get("tournaments", data["tournament_id"], "Tournament")
             if chosen["experiment_id"] != experiment_id:
                 raise LabError("tournament_id does not belong to this experiment")
-            if not fresh(chosen):
+            if self._outdated(chosen, current):
                 raise LabError("the tournament is based on outdated runs; run a new one", 409)
         else:
             found = [t for t in self.store.find("tournaments", {"experiment_id": experiment_id})
-                     if fresh(t)]
+                     if not self._outdated(t, current)]
             chosen = found[-1] if found else None
         population = self.store.get("populations", experiment["population_id"])
         content = reporting.build(

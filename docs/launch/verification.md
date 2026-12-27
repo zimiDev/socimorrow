@@ -1,5 +1,8 @@
 # Verification snapshot — 2026-12-25
 
+> **Note, 2026-12-27:** historical v0.1 snapshot. The billing lock mentioned below has since
+> been lifted; for the current state see [CI status](../ci/status.md).
+
 Local environment: Python 3.12.16, Node 24.24.0, CPU torch 2.9.1, pytest. Dependencies installed in a fresh environment.
 
 - Backend: 131 tests passed (including authentication, CORS and internal-error redaction).

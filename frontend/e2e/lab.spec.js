@@ -97,7 +97,7 @@ test.describe('empty states', () => {
     await page.getByLabel('Start from a template').selectOption('community')
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await expect(page.getByRole('heading', { name: /Preview \(not saved\)/ })).toBeVisible()
-    await expect(page.getByText('the preview returns summary statistics')).toBeVisible()
+    await expect(page.getByRole('img', { name: /Opinion distribution/ })).toBeVisible()
     await expect(page.getByText('Synthetic population', { exact: true }).first()).toBeVisible()
     const sent = calls.find((c) => c.key === 'POST /populations/preview').body
     expect(sent.spec.network.type).toBe('scale_free')
@@ -172,6 +172,33 @@ test('the current tab stays visible and the legacy home fits on a phone', async 
   await page.goto('/legacy')
   await expect(page.getByRole('link', { name: 'Decision Lab' })).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('dashboard takes the counts from the list request', async ({ page }) => {
+  const calls = await mockLab(page)
+  await page.goto('/')
+  await expect(page.locator('.card').first().locator('.counts')).toContainText(String(lf.experiment.counts.runs))
+  expect(calls.filter((c) => c.key.startsWith('GET /experiments/'))).toEqual([])
+})
+
+test('a tournament the server marks outdated is flagged', async ({ page }) => {
+  await mockLab(page, { [`GET /tournaments/${lf.tournament.id}`]: { ...lf.tournament, outdated: true } })
+  await page.goto(`${e}/tournament`)
+  await expect(page.locator('.notice[role="status"]')).toBeVisible()
+})
+
+test('integer parameters use whole steps', async ({ page }) => {
+  await mockLab(page)
+  await page.goto(`${e}/scenarios`)
+  const region = page.getByRole('region', { name: 'Baseline', exact: true })
+  await region.getByRole('button', { name: /^Edit/ }).click()
+  await region.getByRole('button', { name: /override/i }).click()
+  const select = region.getByLabel('Parameter')
+  const value = region.getByLabel(/^Value/)
+  await select.selectOption('feed.size')
+  await expect(value).toHaveAttribute('step', '1')
+  await select.selectOption('influence.mu')
+  await expect(value).toHaveAttribute('step', 'any')
 })
 
 test('dashboard clones and archives through the API', async ({ page }) => {

@@ -233,10 +233,7 @@ class SimulationRunner:
     """
     
     # Run state storage directory
-    RUN_STATE_DIR = os.path.join(
-        os.path.dirname(__file__),
-        '../../uploads/simulations'
-    )
+    RUN_STATE_DIR = Config.OASIS_SIMULATION_DATA_DIR
     
     # Scripts directory
     SCRIPTS_DIR = os.path.join(

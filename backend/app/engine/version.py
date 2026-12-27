@@ -1,1 +1,1 @@
-ENGINE_VERSION = "1.0.0-dev"
+ENGINE_VERSION = "1.0.0"

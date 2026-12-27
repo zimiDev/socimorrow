@@ -120,12 +120,6 @@ export const dominanceMatrix = (tradeOffs) => {
   return cells
 }
 
-// True when a tournament cites runs that are not part of the current results
-export const isStale = (tournament, comparison) => {
-  const current = new Set(comparison.scenarios.flatMap((s) => s.run_ids))
-  return tournament.result.strategies.some((s) => s.run_ids.some((id) => !current.has(id)))
-}
-
 export const parseValues = (text) => {
   const parts = String(text).split(',').map((p) => p.trim()).filter(Boolean)
   const values = parts.map(Number)

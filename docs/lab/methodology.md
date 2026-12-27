@@ -39,6 +39,14 @@ For each target scenario, on the paired difference (sign flipped for `decrease`)
 `min_effect` (or at or below zero when `min_effect` is 0); otherwise **inconclusive**, including
 when there are fewer than two paired replicates.
 
+With many shared seeds even a negligible difference can have an interval above zero. So when a
+hypothesis has no minimum effect (`min_effect` 0, the default) and the mean difference is below a
+practical threshold, the outcome reads **supported (below practical threshold)**. The thresholds
+are judgement calls, not validated effect sizes: 0.02 for mean and median opinion, the three
+shares, consensus and the bimodality coefficient; 0.01 for variance; 5% of the baseline mean for
+every other metric. Each outcome records `practical_threshold`. Set `min_effect` to use your own
+bar instead.
+
 ## Sensitivity
 
 One-at-a-time: scenarios that differ from the reference in exactly one parameter, with identical

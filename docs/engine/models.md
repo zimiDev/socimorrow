@@ -1,6 +1,6 @@
 # SociMorrow engine models
 
-Reference for `backend/app/engine/` (version `1.0.0-dev`). Specification:
+Reference for `backend/app/engine/` (version `1.0.0`). Specification:
 `docs/architecture/engine-spec.md`.
 
 These are deliberately simple, transparent models of social influence. They have **not been

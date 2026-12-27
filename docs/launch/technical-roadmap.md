@@ -1,5 +1,8 @@
 # Engineering roadmap
 
+> **Archived (v0.1).** Superseded by [ROADMAP.md](../../ROADMAP.md) and
+> [CI status](../ci/status.md).
+
 | Priority | Feature | Status |
 |---|---|---|
 | P0 | Node/CI consistency and CPU dependency install | Implemented; remote CI verification pending |

@@ -4,7 +4,7 @@ import os
 import secrets
 from dotenv import load_dotenv
 
-from .runtime import env_flag
+from .runtime import data_path, env_flag
 
 # Load the .env file from the project root
 # Path: SociMorrow/.env (relative to backend/app/config.py)
@@ -63,8 +63,7 @@ class Config:
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
     
     # AI Decision Lab (native engine; needs no API keys)
-    LAB_DB_PATH = os.environ.get('LAB_DB_PATH') or os.path.join(
-        os.path.dirname(__file__), '../data/lab.sqlite3')
+    LAB_DB_PATH = os.environ.get('LAB_DB_PATH') or data_path('data', 'lab.sqlite3')
     LAB_MAX_AGENTS = int(os.environ.get('LAB_MAX_AGENTS', '5000'))
     LAB_MAX_TICKS = int(os.environ.get('LAB_MAX_TICKS', '500'))
     LAB_MAX_REPLICATES = int(os.environ.get('LAB_MAX_REPLICATES', '30'))
@@ -79,7 +78,7 @@ class Config:
 
     # File upload settings
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
-    UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '../uploads')
+    UPLOAD_FOLDER = data_path('uploads')
     ALLOWED_EXTENSIONS = {'pdf', 'md', 'txt', 'markdown'}
     
     # Text processing settings
@@ -87,7 +86,7 @@ class Config:
     DEFAULT_CHUNK_OVERLAP = 50  # default overlap size
     
     # OASIS simulation settings
-    OASIS_SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/simulations')
+    OASIS_SIMULATION_DATA_DIR = data_path('uploads', 'simulations')
     
     @classmethod
     def validate(cls) -> list[str]:

@@ -4,6 +4,15 @@ import ipaddress
 import os
 
 
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def data_path(*parts: str) -> str:
+    """A storage path under SOCIMORROW_DATA_DIR (default: the backend directory)."""
+    root = os.environ.get("SOCIMORROW_DATA_DIR")
+    return os.path.join(os.path.abspath(root) if root else BACKEND_DIR, *parts)
+
+
 def env_flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 

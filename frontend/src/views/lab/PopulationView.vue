@@ -78,12 +78,11 @@
         <div v-for="tile in tiles" :key="tile.label" class="tile"><strong>{{ tile.value }}</strong><span>{{ tile.label }}</span><KindTag :kind="shown.stats.kind" /></div>
       </div>
       <div class="grid-two">
-        <BarChart v-if="opinions" :title="$t('lab.population.histogram')" kind="observed" :rows="opinions" />
+        <BarChart :title="$t('lab.population.histogram')" kind="observed" :rows="opinions" />
         <BarChart :title="$t('lab.population.shares')" kind="heuristic" :rows="shareRows" :edges="[$t('lab.population.oppose'), $t('lab.population.support')]" />
         <BarChart :title="$t('lab.population.groupSizes')" kind="observed" :rows="groupRows" :edges="[groupRows[0]?.label, groupRows.length > 1 ? groupRows.at(-1).label : '']" />
         <BarChart v-for="(counts, key) in shown.stats.demographics" :key="key" :title="key" kind="observed" :rows="entries(counts)" :edges="[entries(counts)[0].label, entries(counts).at(-1).label]" />
       </div>
-      <p v-if="!opinions" class="fine">{{ $t('lab.population.histogramLater') }}</p>
 
       <h3>{{ $t('lab.population.groupTable') }}</h3>
       <div class="table-scroll" tabindex="0" role="region" :aria-label="$t('lab.population.groupTable')">
@@ -115,7 +114,7 @@ import { computed, inject, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import lab from '../../api/lab'
 import { useAction, useLoad } from '../../utils/useLoad'
-import { binRows, formatNumber, histogram, opinionShares } from '../../utils/labData'
+import { binRows, formatNumber, opinionShares } from '../../utils/labData'
 import AsyncState from '../../components/lab/AsyncState.vue'
 import BarChart from '../../components/lab/BarChart.vue'
 import KindTag from '../../components/lab/KindTag.vue'
@@ -157,10 +156,10 @@ const payload = () => {
   return { spec: out, seed: Number(seed.value) }
 }
 
-// Stored population: stats from the server, histogram from its stored agents
+// Stored population: stats from the server, sample from its stored agents
 const showStored = async (id) => {
   const [population, agents] = await Promise.all([lab.population(id), lab.agents(id)])
-  shown.value = { saved: true, hash: population.hash, stats: population.stats, sample: agents.slice(0, SAMPLE), opinions: agents.map((a) => a.opinion) }
+  shown.value = { saved: true, hash: population.hash, stats: population.stats, sample: agents.slice(0, SAMPLE) }
   return population
 }
 
@@ -202,7 +201,7 @@ const setNetwork = (field, event) => setIn(spec.value.network, field, event)
 const previewing = useAction()
 const preview = () => previewing.run(async () => {
   const result = await lab.previewPopulation(payload())
-  shown.value = { saved: false, hash: result.hash, stats: result.stats, sample: result.sample, opinions: null }
+  shown.value = { saved: false, hash: result.hash, stats: result.stats, sample: result.sample }
 })
 const saving = useAction()
 const save = () => saving.run(async () => {
@@ -222,7 +221,7 @@ const tiles = computed(() => {
     { label: t('lab.population.maxFollowers'), value: s.network.max_followers }
   ]
 })
-const opinions = computed(() => shown.value.opinions && binRows(histogram(shown.value.opinions)))
+const opinions = computed(() => binRows(shown.value.stats.opinion_histogram))
 const shareRows = computed(() => {
   const s = opinionShares(shown.value.stats.opinion)
   return ['oppose', 'neutral', 'support'].map((key) => ({ label: t(`lab.population.${key}`), value: s[key] }))
