@@ -1,0 +1,46 @@
+{
+  "workspace": {"name": "Examples"},
+  "experiment": {
+    "title": "Policy research: outreach and polarisation",
+    "research_question": "How do two outreach styles change support and polarisation if people can push back?",
+    "decision_objective": "Raise support without increasing polarisation.",
+    "base_seed": 23,
+    "replicates": 5,
+    "config": {
+      "ticks": 48,
+      "topic": "the proposed policy",
+      "parameters": {"influence.repulsion": true, "influence.rejection_threshold": 1.0}
+    },
+    "objectives": [
+      {"metric": "mean_opinion", "direction": "maximize", "weight": 0.5},
+      {"metric": "variance", "direction": "minimize", "weight": 0.5}
+    ]
+  },
+  "population": {
+    "name": "general public",
+    "spec": {
+      "size": 300,
+      "groups": [
+        {"name": "supportive", "share": 0.3, "opinion": {"type": "normal", "mean": 0.45, "std": 0.25}},
+        {"name": "undecided", "share": 0.4, "opinion": {"type": "normal", "mean": 0.0, "std": 0.2}},
+        {"name": "opposed", "share": 0.3, "opinion": {"type": "normal", "mean": -0.45, "std": 0.25}}
+      ],
+      "network": {"type": "small_world", "k": 8, "beta": 0.15}
+    }
+  },
+  "scenarios": [
+    {"name": "No outreach", "baseline": true, "interventions": []},
+    {"name": "Factual information", "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": 0.25, "text": "Facts about the proposed policy.", "target": {"fraction": 0.5}},
+      {"type": "inject_post", "tick": 12, "stance": 0.25, "text": "More facts about the proposed policy.", "target": {"fraction": 0.5}}
+    ]},
+    {"name": "Strong advocacy", "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": 0.9, "text": "Back the proposed policy now.", "target": {"fraction": 0.5}},
+      {"type": "inject_post", "tick": 12, "stance": 0.9, "text": "There is no alternative to this policy.", "target": {"fraction": 0.5}}
+    ]}
+  ],
+  "hypotheses": [
+    {"scenario": "Factual information", "statement": "Factual information raises support.", "metric": "mean_opinion", "direction": "increase"},
+    {"scenario": "Strong advocacy", "statement": "Strong advocacy increases polarisation.", "metric": "variance", "direction": "increase"}
+  ]
+}

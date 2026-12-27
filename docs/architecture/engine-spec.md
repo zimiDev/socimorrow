@@ -42,7 +42,7 @@ lab/                    # domain layer (Experiment-first product)
   report.py             # Decision report assembly (evidence-linked)
   templates.py          # experiment templates
 providers/              # provider-agnostic intelligence layer (§7)
-api/v1_lab.py           # REST API for the lab (§8), mounted at /api/lab
+api/lab.py           # REST API for the lab (§8), mounted at /api/lab
 ```
 
 Engine modules must not import Flask, `camel`, `oasis`, `zep_cloud` or anything under `app/services/` (legacy).

@@ -1,0 +1,44 @@
+{
+  "workspace": {"name": "Examples"},
+  "experiment": {
+    "title": "Pricing decision: how to announce a price rise",
+    "research_question": "Which way of announcing a price rise leaves the least opposition?",
+    "decision_objective": "Keep opposition low without splitting the customer base.",
+    "base_seed": 11,
+    "replicates": 5,
+    "config": {"ticks": 48, "topic": "the new price"},
+    "objectives": [
+      {"metric": "share_oppose", "direction": "minimize", "weight": 0.5},
+      {"metric": "mean_opinion", "direction": "maximize", "weight": 0.3},
+      {"metric": "variance", "direction": "minimize", "weight": 0.2}
+    ]
+  },
+  "population": {
+    "name": "customers",
+    "spec": {
+      "size": 300,
+      "groups": [
+        {"name": "price_sensitive", "share": 0.45, "opinion": {"type": "normal", "mean": -0.35, "std": 0.3}},
+        {"name": "value_seekers", "share": 0.4, "opinion": {"type": "normal", "mean": -0.05, "std": 0.3}},
+        {"name": "loyalists", "share": 0.15, "opinion": {"type": "normal", "mean": 0.3, "std": 0.3}}
+      ],
+      "network": {"type": "scale_free", "m": 4}
+    }
+  },
+  "scenarios": [
+    {"name": "Plain notice", "baseline": true, "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": -0.2, "text": "Prices go up next month.", "target": {"fraction": 0.8}}
+    ]},
+    {"name": "Explain the costs", "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": 0.3, "text": "Why the price is changing.", "target": {"fraction": 0.8}}
+    ]},
+    {"name": "Loyalty discount", "interventions": [
+      {"type": "shift_opinion", "tick": 2, "delta": 0.2, "target": {"group": "price_sensitive", "fraction": 0.8}},
+      {"type": "inject_post", "tick": 4, "stance": 0.4, "text": "A discount for existing customers.", "target": {"fraction": 0.6}}
+    ]}
+  ],
+  "hypotheses": [
+    {"scenario": "Explain the costs", "statement": "Explaining the costs lowers opposition.", "metric": "share_oppose", "direction": "decrease"},
+    {"scenario": "Loyalty discount", "statement": "A loyalty discount lowers opposition.", "metric": "share_oppose", "direction": "decrease"}
+  ]
+}
