@@ -141,7 +141,7 @@ PASS means the evidence listed was checked; it says nothing beyond that evidence
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| v1 demo published on GitHub Pages | BLOCKED | `curl -s https://zimidev.github.io/socimorrow/` returns the old eight-persona sandbox ("Explore how a crowd might react") | Blocked on the merge: `demo-pages.yml` publishes from `main` (triggers on demo file changes or manual dispatch). Verify after merge. |
+| v1 demo published on GitHub Pages | PASS | [Publish interactive demo](https://github.com/zimiDev/socimorrow/actions/runs/52078322322) on `main` after the merge; https://zimidev.github.io/socimorrow/ serves the v1 Decision Lab demo (title "SociMorrow — Interactive demo", Decision Tournament step) | Checked 2026-12-27 after merge. |
 | v1 demo code and engine parity tests | PASS | `frontend/public/demo/`, `frontend/tests/demo*.mjs`; [CI 52076290295](https://github.com/zimiDev/socimorrow/actions/runs/52076290295) (`npm test`) | Parity holds for fixtures, not necessarily every seed. |
 
 ## Open-source repository docs
@@ -194,10 +194,10 @@ PASS means the evidence listed was checked; it says nothing beyond that evidence
 
 | Status | Count |
 |---|---:|
-| PASS | 64 |
+| PASS | 65 |
 | FAIL | 0 |
 | UNVERIFIED | 16 |
-| BLOCKED | 1 |
+| BLOCKED | 0 |
 | Total | 81 |
 
 ## Release decision
@@ -211,6 +211,10 @@ What remains open, and why it does not block:
 - **Code-scanning alerts on `main`.** All 39 were triaged and fixed on this branch (see the security audit); the post-merge CodeQL scan on `main` confirms closure.
 - **Real providers** other than one OpenAI-compatible sample. The default is offline and needs none.
 - **Scientific and coverage limits** (no calibration, no cross-platform bit-identity, no penetration test, no accessibility or cross-browser audit, partial screenshot set, performance not measured under load). None is claimed by the release.
+
+## After merge (2026-12-27)
+
+PR #12 merged as `bf32e60`; tag `v1.0.0`. On `main` and the tag: [CI](https://github.com/zimiDev/socimorrow/actions/runs/52078322383), [CodeQL](https://github.com/zimiDev/socimorrow/actions/runs/52078322295) (0 open code-scanning alerts on `main` afterwards), [Release v1.0.0](https://github.com/zimiDev/socimorrow/actions/runs/52078338041) (assets `socimorrow-v1.0.0.tar.gz`, `SHA256SUMS`), [Docker image](https://github.com/zimiDev/socimorrow/actions/runs/52078337996) and [Pages demo](https://github.com/zimiDev/socimorrow/actions/runs/52078322322) all succeeded. Release: https://github.com/zimiDev/socimorrow/releases/tag/v1.0.0
 
 ## Proposed release notes
 
