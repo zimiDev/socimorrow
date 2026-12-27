@@ -68,7 +68,7 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 * PR #12 has remote CI evidence, including a passing amd64 container build and smoke test. Check the latest [PR checks](https://github.com/zimiDev/socimorrow/pull/12/checks) for current status.
 * Only linux/amd64 is targeted; a fresh deployment of the final release has not been verified.
-* Publishing the v1.0 public demo remains pending.
+* The v1.0 public browser demo was published ([deployment run](https://github.com/zimiDev/socimorrow/actions/runs/52078322322)) and its default pricing experiment completed in a browser smoke test on 2026-12-27. The full server deployment remains unverified.
 
 ## Legacy pipeline
 
