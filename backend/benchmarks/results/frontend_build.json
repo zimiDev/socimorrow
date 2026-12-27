@@ -1,0 +1,399 @@
+{
+  "suite": "frontend_build",
+  "date": "2026-12-27T06:39:45+00:00",
+  "git_commit": "1a690124c4dfff2c440576d3b093af0576feccf5",
+  "uncommitted_backend_app_files": [
+    "M backend/app/__init__.py",
+    " M backend/app/engine/checkpoint.py",
+    " M backend/app/lab/__init__.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/security.py",
+    " M backend/app/utils/logger.py",
+    "?? backend/app/health.py",
+    "?? backend/app/lifecycle.py"
+  ],
+  "load_average_at_start": [
+    2.89,
+    2.69,
+    1.71
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    2.82,
+    2.68,
+    1.71
+  ],
+  "uncommitted_frontend_files": [],
+  "build_seconds": 4.5,
+  "total_bytes": 976780,
+  "files": [
+    {
+      "file": "assets/index-_lzeKehw.js",
+      "bytes": 310845,
+      "gzip_bytes": 111746
+    },
+    {
+      "file": "assets/ReportView-CcDYG08Y.css",
+      "bytes": 52999,
+      "gzip_bytes": 7414
+    },
+    {
+      "file": "assets/ReportView-C0-MpEIL.js",
+      "bytes": 50540,
+      "gzip_bytes": 13357
+    },
+    {
+      "file": "assets/graph-DOTJoQVa.js",
+      "bytes": 44685,
+      "gzip_bytes": 15024
+    },
+    {
+      "file": "assets/transform-DxHvPgzs.js",
+      "bytes": 36967,
+      "gzip_bytes": 12411
+    },
+    {
+      "file": "assets/Step2EnvSetup-CGMoVVYz.js",
+      "bytes": 30554,
+      "gzip_bytes": 8381
+    },
+    {
+      "file": "assets/InteractionView-FcLYIqc3.css",
+      "bytes": 29218,
+      "gzip_bytes": 4814
+    },
+    {
+      "file": "demo/app.mjs",
+      "bytes": 26675,
+      "gzip_bytes": 8711
+    },
+    {
+      "file": "assets/InteractionView-CDGkcr5T.js",
+      "bytes": 25270,
+      "gzip_bytes": 7782
+    },
+    {
+      "file": "assets/SimulationRunView-tbFX6stQ.js",
+      "bytes": 25007,
+      "gzip_bytes": 7383
+    },
+    {
+      "file": "assets/Home-W0ju8jyV.css",
+      "bytes": 24854,
+      "gzip_bytes": 4643
+    },
+    {
+      "file": "assets/Step2EnvSetup-CAh7XpOD.css",
+      "bytes": 23694,
+      "gzip_bytes": 4118
+    },
+    {
+      "file": "assets/Home-D2w03Edh.js",
+      "bytes": 20773,
+      "gzip_bytes": 7315
+    },
+    {
+      "file": "assets/MainView-CqIRUFy8.js",
+      "bytes": 15268,
+      "gzip_bytes": 5166
+    },
+    {
+      "file": "assets/ScenariosView-CPvvhL9X.js",
+      "bytes": 14087,
+      "gzip_bytes": 4479
+    },
+    {
+      "file": "assets/DynamicsView-DNDQ1Y_L.js",
+      "bytes": 13834,
+      "gzip_bytes": 5111
+    },
+    {
+      "file": "assets/index-XozfhgCO.css",
+      "bytes": 13131,
+      "gzip_bytes": 3592
+    },
+    {
+      "file": "assets/SimulationRunView-DMpowhx1.css",
+      "bytes": 12463,
+      "gzip_bytes": 2653
+    },
+    {
+      "file": "assets/PopulationView-CQILwd2X.js",
+      "bytes": 12373,
+      "gzip_bytes": 3935
+    },
+    {
+      "file": "assets/useWidth-BKbYSUjg.js",
+      "bytes": 10507,
+      "gzip_bytes": 4373
+    },
+    {
+      "file": "assets/TournamentView-Cwv8npnm.js",
+      "bytes": 10143,
+      "gzip_bytes": 3198
+    },
+    {
+      "file": "assets/graph-BW4VnI6G.css",
+      "bytes": 9618,
+      "gzip_bytes": 2211
+    },
+    {
+      "file": "demo/index.html",
+      "bytes": 9432,
+      "gzip_bytes": 2903
+    },
+    {
+      "file": "assets/MainView-xCZfhrvE.css",
+      "bytes": 9048,
+      "gzip_bytes": 2122
+    },
+    {
+      "file": "assets/MonitorView-D_eAsRdk.js",
+      "bytes": 8806,
+      "gzip_bytes": 3225
+    },
+    {
+      "file": "assets/ReportView-D-ecdfB5.js",
+      "bytes": 7640,
+      "gzip_bytes": 2675
+    },
+    {
+      "file": "assets/BuilderView-DvGUzdLu.js",
+      "bytes": 7398,
+      "gzip_bytes": 2480
+    },
+    {
+      "file": "assets/socimorrow-logo-dark-BRirftR3.svg",
+      "bytes": 6443,
+      "gzip_bytes": 3308
+    },
+    {
+      "file": "demo/engine/simulation.mjs",
+      "bytes": 6275,
+      "gzip_bytes": 2282
+    },
+    {
+      "file": "demo/icon.svg",
+      "bytes": 6209,
+      "gzip_bytes": 3126
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 6209,
+      "gzip_bytes": 3126
+    },
+    {
+      "file": "demo/charts.mjs",
+      "bytes": 6052,
+      "gzip_bytes": 2392
+    },
+    {
+      "file": "assets/RiskView-BjM2awZ8.js",
+      "bytes": 5892,
+      "gzip_bytes": 2283
+    },
+    {
+      "file": "demo/style.css",
+      "bytes": 5713,
+      "gzip_bytes": 1948
+    },
+    {
+      "file": "assets/SimulationView-ciog-Gxm.js",
+      "bytes": 5181,
+      "gzip_bytes": 2182
+    },
+    {
+      "file": "demo/engine/tournament.mjs",
+      "bytes": 4853,
+      "gzip_bytes": 1826
+    },
+    {
+      "file": "demo/engine/rng.mjs",
+      "bytes": 4800,
+      "gzip_bytes": 1892
+    },
+    {
+      "file": "assets/CompareView-DZRZRcdL.js",
+      "bytes": 4775,
+      "gzip_bytes": 1791
+    },
+    {
+      "file": "demo/engine/network.mjs",
+      "bytes": 4656,
+      "gzip_bytes": 1612
+    },
+    {
+      "file": "demo/templates.mjs",
+      "bytes": 3878,
+      "gzip_bytes": 1449
+    },
+    {
+      "file": "demo/engine/interventions.mjs",
+      "bytes": 3534,
+      "gzip_bytes": 1408
+    },
+    {
+      "file": "assets/labData-BC6Fc9ot.js",
+      "bytes": 3418,
+      "gzip_bytes": 1718
+    },
+    {
+      "file": "demo/engine/population.mjs",
+      "bytes": 3399,
+      "gzip_bytes": 1369
+    },
+    {
+      "file": "assets/SettingsView-DK9dfGes.js",
+      "bytes": 3080,
+      "gzip_bytes": 1287
+    },
+    {
+      "file": "demo/engine/interaction.mjs",
+      "bytes": 2842,
+      "gzip_bytes": 1165
+    },
+    {
+      "file": "assets/markdown-DuRqdv60.js",
+      "bytes": 2719,
+      "gzip_bytes": 1010
+    },
+    {
+      "file": "demo/engine/behavior.mjs",
+      "bytes": 2312,
+      "gzip_bytes": 1045
+    },
+    {
+      "file": "assets/IntervalChart-BS4KAI1t.js",
+      "bytes": 2268,
+      "gzip_bytes": 1118
+    },
+    {
+      "file": "assets/SimulationView-D58_Gl63.css",
+      "bytes": 2235,
+      "gzip_bytes": 800
+    },
+    {
+      "file": "demo/README.md",
+      "bytes": 2115,
+      "gzip_bytes": 1194
+    },
+    {
+      "file": "assets/BarChart-Dd5EP8u-.js",
+      "bytes": 1982,
+      "gzip_bytes": 1033
+    },
+    {
+      "file": "assets/ExperimentLayout-JL4_eKsQ.js",
+      "bytes": 1947,
+      "gzip_bytes": 1074
+    },
+    {
+      "file": "assets/Evidence-B-7pWUwE.js",
+      "bytes": 1916,
+      "gzip_bytes": 981
+    },
+    {
+      "file": "demo/engine/metrics.mjs",
+      "bytes": 1878,
+      "gzip_bytes": 813
+    },
+    {
+      "file": "demo/engine/experiment.mjs",
+      "bytes": 1854,
+      "gzip_bytes": 749
+    },
+    {
+      "file": "assets/ErrorBanner-jHo04Sjg.js",
+      "bytes": 1723,
+      "gzip_bytes": 776
+    },
+    {
+      "file": "demo/engine/stats.mjs",
+      "bytes": 1309,
+      "gzip_bytes": 691
+    },
+    {
+      "file": "demo/engine/config.mjs",
+      "bytes": 1171,
+      "gzip_bytes": 669
+    },
+    {
+      "file": "assets/LanguageSwitcher-Bv0qUhC-.js",
+      "bytes": 1169,
+      "gzip_bytes": 690
+    },
+    {
+      "file": "assets/LanguageSwitcher-CSErjkxR.css",
+      "bytes": 1016,
+      "gzip_bytes": 448
+    },
+    {
+      "file": "index.html",
+      "bytes": 960,
+      "gzip_bytes": 524
+    },
+    {
+      "file": "assets/NotFound-DpXXWZNp.js",
+      "bytes": 859,
+      "gzip_bytes": 524
+    },
+    {
+      "file": "assets/NotFound-DC4yEQge.css",
+      "bytes": 813,
+      "gzip_bytes": 379
+    },
+    {
+      "file": "demo/worker.mjs",
+      "bytes": 627,
+      "gzip_bytes": 337
+    },
+    {
+      "file": "assets/ErrorBanner-BLzwkyjM.css",
+      "bytes": 532,
+      "gzip_bytes": 302
+    },
+    {
+      "file": "demo/engine.mjs",
+      "bytes": 485,
+      "gzip_bytes": 190
+    },
+    {
+      "file": "assets/pollGuard-BZEutgwI.js",
+      "bytes": 398,
+      "gzip_bytes": 290
+    },
+    {
+      "file": "assets/report-DsOCQSvJ.js",
+      "bytes": 395,
+      "gzip_bytes": 218
+    },
+    {
+      "file": "assets/pendingUpload-HSWodC3d.js",
+      "bytes": 366,
+      "gzip_bytes": 206
+    },
+    {
+      "file": "assets/KindTag-CtNSxcBq.js",
+      "bytes": 313,
+      "gzip_bytes": 240
+    },
+    {
+      "file": "assets/Disclaimer-DtVnMpfw.js",
+      "bytes": 289,
+      "gzip_bytes": 233
+    },
+    {
+      "file": "assets/_plugin-vue_export-helper-DlAUqK2U.js",
+      "bytes": 91,
+      "gzip_bytes": 102
+    }
+  ]
+}

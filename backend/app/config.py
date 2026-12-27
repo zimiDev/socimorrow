@@ -4,7 +4,7 @@ import os
 import secrets
 from dotenv import load_dotenv
 
-from .runtime import env_flag
+from .runtime import data_path, env_flag
 
 # Load the .env file from the project root
 # Path: SociMorrow/.env (relative to backend/app/config.py)
@@ -33,10 +33,15 @@ class Config:
         f'http://localhost:{_FRONTEND_PORT},http://127.0.0.1:{_FRONTEND_PORT}'
     ).split(',') if x.strip())
 
-    # JSON settings - disable ASCII escaping so non-ASCII characters display directly
-    JSON_AS_ASCII = False
-    
-    # LLM settings (OpenAI format)
+    # Optional MiroFish-derived pipeline (needs the "legacy" extra; docs/legacy.md)
+    ENABLE_LEGACY = env_flag('SOCIMORROW_ENABLE_LEGACY')
+    # AGPL section 13: where network users get the source. Forks point this at their own.
+    # Only http(s) is accepted: the value becomes a link in the UI.
+    SOURCE_URL = os.environ.get('SOCIMORROW_SOURCE_URL', '').strip()
+    if not SOURCE_URL.startswith(('https://', 'http://')):
+        SOURCE_URL = 'https://github.com/zimiDev/socimorrow'
+
+    # LLM settings (OpenAI format; legacy pipeline)
     LLM_API_KEY = os.environ.get('LLM_API_KEY')
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1')
     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
@@ -62,9 +67,23 @@ class Config:
     # Zep settings
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
     
+    # AI Decision Lab (native engine; needs no API keys)
+    LAB_DB_PATH = os.environ.get('LAB_DB_PATH') or data_path('data', 'lab.sqlite3')
+    LAB_MAX_AGENTS = int(os.environ.get('LAB_MAX_AGENTS', '5000'))
+    LAB_MAX_TICKS = int(os.environ.get('LAB_MAX_TICKS', '500'))
+    LAB_MAX_REPLICATES = int(os.environ.get('LAB_MAX_REPLICATES', '30'))
+    LAB_MAX_SCENARIOS = int(os.environ.get('LAB_MAX_SCENARIOS', '50'))
+    LAB_MAX_CONCURRENT_RUNS = int(os.environ.get('LAB_MAX_CONCURRENT_RUNS', '2'))
+    LAB_MAX_QUEUED_RUNS = int(os.environ.get('LAB_MAX_QUEUED_RUNS', '500'))
+    LAB_CHECKPOINT_EVERY = int(os.environ.get('LAB_CHECKPOINT_EVERY', '5'))
+    # Per-run language-model budgets (used only by runs with agent_policy "llm")
+    LAB_MAX_LLM_CALLS = int(os.environ.get('LAB_MAX_LLM_CALLS', '1000'))
+    LAB_MAX_TOKENS = int(os.environ.get('LAB_MAX_TOKENS', '1000000'))
+    LAB_MAX_COST = float(os.environ['LAB_MAX_COST']) if os.environ.get('LAB_MAX_COST') else None
+
     # File upload settings
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
-    UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '../uploads')
+    UPLOAD_FOLDER = data_path('uploads')
     ALLOWED_EXTENSIONS = {'pdf', 'md', 'txt', 'markdown'}
     
     # Text processing settings
@@ -72,23 +91,7 @@ class Config:
     DEFAULT_CHUNK_OVERLAP = 50  # default overlap size
     
     # OASIS simulation settings
-    OASIS_DEFAULT_MAX_ROUNDS = int(os.environ.get('OASIS_DEFAULT_MAX_ROUNDS', '10'))
-    OASIS_SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/simulations')
-    
-    # Actions available on OASIS platforms
-    OASIS_TWITTER_ACTIONS = [
-        'CREATE_POST', 'LIKE_POST', 'REPOST', 'FOLLOW', 'DO_NOTHING', 'QUOTE_POST'
-    ]
-    OASIS_REDDIT_ACTIONS = [
-        'LIKE_POST', 'DISLIKE_POST', 'CREATE_POST', 'CREATE_COMMENT',
-        'LIKE_COMMENT', 'DISLIKE_COMMENT', 'SEARCH_POSTS', 'SEARCH_USER',
-        'TREND', 'REFRESH', 'DO_NOTHING', 'FOLLOW', 'MUTE'
-    ]
-    
-    # Report Agent settings
-    REPORT_AGENT_MAX_TOOL_CALLS = int(os.environ.get('REPORT_AGENT_MAX_TOOL_CALLS', '5'))
-    REPORT_AGENT_MAX_REFLECTION_ROUNDS = int(os.environ.get('REPORT_AGENT_MAX_REFLECTION_ROUNDS', '2'))
-    REPORT_AGENT_TEMPERATURE = float(os.environ.get('REPORT_AGENT_TEMPERATURE', '0.5'))
+    OASIS_SIMULATION_DATA_DIR = data_path('uploads', 'simulations')
     
     @classmethod
     def validate(cls) -> list[str]:
@@ -96,11 +99,9 @@ class Config:
         errors: list[str] = []
         if bool(cls.ACCESS_USERNAME) != bool(cls.ACCESS_PASSWORD):
             errors.append("Set both SOCIMORROW_USERNAME and SOCIMORROW_PASSWORD, or neither for local use.")
-        if not cls.LLM_API_KEY:
-            errors.append("LLM_API_KEY is not configured")
-        if not cls.ZEP_API_KEY:
-            errors.append("ZEP_API_KEY is not configured")
-        if os.environ.get("ZEP_API_URL"):
+        # LLM_API_KEY and ZEP_API_KEY are needed only by the legacy pipeline,
+        # whose routes answer 503 without them (see api/guards.py and legacy.py).
+        if cls.ENABLE_LEGACY and os.environ.get("ZEP_API_URL"):
             errors.append("ZEP_API_URL is not supported; SociMorrow connects only to Zep Cloud")
         if cls.DEBUG:
             import warnings

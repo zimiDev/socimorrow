@@ -10,19 +10,12 @@ from typing import Optional, Dict, Any, List
 from openai import OpenAI
 
 from ..config import Config
+from .errors import LLMResponseError
 from .openai_chat_compat import create_chat_completion, extract_chat_completion_text
 from .usage import instrument_openai_client
 
 
 logger = logging.getLogger(__name__)
-
-
-class LLMResponseError(ValueError):
-    """A safe, structured error for unusable model responses."""
-
-    def __init__(self, message: str, *, finish_reason: Optional[str] = None):
-        super().__init__(message)
-        self.finish_reason = finish_reason
 
 
 def _is_response_format_unsupported(error: Exception) -> bool:

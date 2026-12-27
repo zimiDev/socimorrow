@@ -37,7 +37,11 @@ _build_locks_guard = threading.Lock()
 
 
 class GraphInUseError(RuntimeError):
-    pass
+    """A graph with active consumers; we write the message ourselves."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.public_message = message
 
 
 def _active_graph_consumers(graph_id: str) -> list[str]:
@@ -215,7 +219,7 @@ def _delete_project_impl(project_id: str):
         try:
             _delete_cloud_graph_if_present(graph_id)
         except GraphInUseError as error:
-            return jsonify({"success": False, "error": str(error)}), 409
+            return jsonify({"success": False, "error": error.public_message}), 409
         for simulation in simulations:
             manager.delete_simulation(simulation.simulation_id)
         # The local reference remains protected until it is removed, so a new
@@ -266,7 +270,7 @@ def _reset_project_impl(project_id: str):
         try:
             _delete_cloud_graph_if_present(graph_id)
         except GraphInUseError as error:
-            return jsonify({"success": False, "error": str(error)}), 409
+            return jsonify({"success": False, "error": error.public_message}), 409
 
         # Reset to the ontology-generated state
         if project.ontology:
@@ -385,7 +389,7 @@ def generate_ontology():
                         )
                 except UploadRejected as error:
                     ProjectManager.delete_project(project.project_id)
-                    return _rejected_response([f"{file.filename} ({error})"])
+                    return _rejected_response([f"{file.filename} ({error.public_message})"])
                 document_texts.append(text)
                 all_text += f"\n\n=== {file_info['original_filename']} ===\n{text}"
         
@@ -442,7 +446,7 @@ def generate_ontology():
         request_id = getattr(error, "request_id", None)
 
         if isinstance(error, LLMResponseError):
-            public_error = str(error)
+            public_error = error.public_message
             response_status = 502
             logger.exception("LLM returned an unusable ontology response")
         elif isinstance(provider_status, int):
@@ -882,7 +886,7 @@ def _build_graph_impl():
         })
         
     except GraphInUseError as e:
-        return jsonify({"success": False, "error": str(e)}), 409
+        return jsonify({"success": False, "error": e.public_message}), 409
     except Exception:
         return internal_error_response()
 
@@ -1001,6 +1005,6 @@ def delete_graph(graph_id: str):
         })
         
     except GraphInUseError as e:
-        return jsonify({"success": False, "error": str(e)}), 409
+        return jsonify({"success": False, "error": e.public_message}), 409
     except Exception:
         return internal_error_response()

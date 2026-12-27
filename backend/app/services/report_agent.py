@@ -23,7 +23,7 @@ from enum import Enum
 from ..config import Config
 from ..utils.llm_client import LLMClient
 from ..utils.logger import get_logger
-from ..utils.ids import InvalidIdError, safe_id_path
+from ..utils.ids import InvalidIdError, safe_id_path, safe_join
 from ..utils.atomic_write import write_json_atomic, write_text_atomic
 from .analytics.report import limitations_markdown
 from .analytics.usage import track
@@ -2049,37 +2049,37 @@ class ReportManager:
     @classmethod
     def _get_report_path(cls, report_id: str) -> str:
         """Get the report metadata file path"""
-        return os.path.join(cls._get_report_folder(report_id), "meta.json")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "meta.json")
     
     @classmethod
     def _get_report_markdown_path(cls, report_id: str) -> str:
         """Get the complete report Markdown file path"""
-        return os.path.join(cls._get_report_folder(report_id), "full_report.md")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "full_report.md")
     
     @classmethod
     def _get_outline_path(cls, report_id: str) -> str:
         """Get the outline file path"""
-        return os.path.join(cls._get_report_folder(report_id), "outline.json")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "outline.json")
     
     @classmethod
     def _get_progress_path(cls, report_id: str) -> str:
         """Get the progress file path"""
-        return os.path.join(cls._get_report_folder(report_id), "progress.json")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "progress.json")
     
     @classmethod
     def _get_section_path(cls, report_id: str, section_index: int) -> str:
         """Get a section Markdown file path"""
-        return os.path.join(cls._get_report_folder(report_id), f"section_{section_index:02d}.md")
+        return safe_id_path(cls.REPORTS_DIR, report_id, f"section_{section_index:02d}.md")
     
     @classmethod
     def _get_agent_log_path(cls, report_id: str) -> str:
         """Get the agent log file path"""
-        return os.path.join(cls._get_report_folder(report_id), "agent_log.jsonl")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "agent_log.jsonl")
     
     @classmethod
     def _get_console_log_path(cls, report_id: str) -> str:
         """Get the console log file path"""
-        return os.path.join(cls._get_report_folder(report_id), "console_log.txt")
+        return safe_id_path(cls.REPORTS_DIR, report_id, "console_log.txt")
     
     @classmethod
     def get_console_log(cls, report_id: str, from_line: int = 0) -> Dict[str, Any]:
@@ -2247,7 +2247,7 @@ class ReportManager:
 
         # Save the file
         file_suffix = f"section_{section_index:02d}.md"
-        file_path = os.path.join(cls._get_report_folder(report_id), file_suffix)
+        file_path = safe_id_path(cls.REPORTS_DIR, report_id, file_suffix)
         write_text_atomic(file_path, md_content)
 
         logger.info(t('report.sectionFileSaved', reportId=report_id, fileSuffix=file_suffix))
@@ -2583,7 +2583,7 @@ class ReportManager:
         
         if not os.path.exists(path):
             # Backward compatibility: check for files stored directly in the reports directory
-            old_path = os.path.join(cls.REPORTS_DIR, f"{report_id}.json")
+            old_path = safe_join(cls.REPORTS_DIR, f"{report_id}.json")
             if os.path.exists(old_path):
                 path = old_path
             else:
@@ -2680,8 +2680,8 @@ class ReportManager:
         
         # Legacy format: delete the individual files
         deleted = False
-        old_json_path = os.path.join(cls.REPORTS_DIR, f"{report_id}.json")
-        old_md_path = os.path.join(cls.REPORTS_DIR, f"{report_id}.md")
+        old_json_path = safe_join(cls.REPORTS_DIR, f"{report_id}.json")
+        old_md_path = safe_join(cls.REPORTS_DIR, f"{report_id}.md")
         
         if os.path.exists(old_json_path):
             os.remove(old_json_path)

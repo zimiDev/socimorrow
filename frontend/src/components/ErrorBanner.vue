@@ -2,7 +2,7 @@
   <div class="error-banner" role="alert">
     <span class="error-banner-message">{{ message }}</span>
     <button v-if="retry" type="button" class="error-banner-btn" @click="$emit('retry')">{{ $t('common.retry') }}</button>
-    <router-link v-if="home" to="/" class="error-banner-btn">{{ $t('common.backHome') }}</router-link>
+    <router-link v-if="home" to="/legacy" class="error-banner-btn">{{ $t('common.backHome') }}</router-link>
   </div>
 </template>
 

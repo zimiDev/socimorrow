@@ -37,6 +37,7 @@ export async function mockApi (page, { overrides = {}, section = fx.section, cha
     if (key === 'GET /api/simulation/sim_e2e/run-status/detail') detailSeen = true
     const from = Number(url.searchParams.get('from_line') || 0)
     const routes = {
+      'GET /api/lab/meta': {},
       'GET /api/graph/project/proj_e2e': fx.project,
       'GET /api/graph/data/graph_e2e': fx.graph,
       'POST /api/simulation/create': fx.simulation,

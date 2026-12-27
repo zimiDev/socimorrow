@@ -6,6 +6,7 @@ from flask import abort, redirect, send_from_directory
 from waitress import serve
 from app import create_app
 from app.config import Config
+from app.lifecycle import drain, install_signal_handler
 
 
 def main():
@@ -16,10 +17,14 @@ def main():
         raise SystemExit("\n".join(errors))
     if Config.DEBUG:
         raise SystemExit("Disable FLASK_DEBUG for production.")
-    dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    dist = Path(os.getenv("FRONTEND_DIST")
+                or Path(__file__).resolve().parent.parent / "frontend" / "dist").resolve()
     if not (dist / "index.html").is_file():
         raise SystemExit("Build the frontend with npm run build first.")
+    # Registered first so the legacy cleanup handler, if any, chains to it.
+    install_signal_handler()
     app = create_app()
+    app.config["FRONTEND_DIST"] = str(dist)
 
     @app.get("/")
     @app.get("/<path:path>")
@@ -36,9 +41,12 @@ def main():
             abort(404)
         return send_from_directory(dist, "index.html")
 
-    serve(app, host=os.getenv("FLASK_HOST", "127.0.0.1"),
-          port=int(os.getenv("FLASK_PORT", "3000")),
-          threads=8, max_request_body_size=Config.MAX_CONTENT_LENGTH)
+    try:
+        serve(app, host=os.getenv("FLASK_HOST", "127.0.0.1"),
+              port=int(os.getenv("FLASK_PORT", "3000")),
+              threads=8, max_request_body_size=Config.MAX_CONTENT_LENGTH)
+    finally:
+        drain()
 
 
 if __name__ == "__main__":

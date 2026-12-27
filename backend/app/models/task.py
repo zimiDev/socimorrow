@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 from ..config import Config
 from ..utils.atomic_write import write_json_atomic
-from ..utils.ids import is_valid_id
+from ..utils.ids import is_valid_id, safe_join
 from ..utils.locale import t
 from ..utils.logger import get_logger
 
@@ -117,7 +117,7 @@ class TaskManager:
         with self._task_lock:
             task = self._tasks.get(task_id)
             if task is None and is_valid_id("task", task_id):
-                task = self._load(os.path.join(self.TASKS_DIR, f"{task_id}.json"))
+                task = self._load(f"{task_id}.json")
                 if task is not None:
                     self._tasks[task_id] = task
             return task
@@ -130,7 +130,7 @@ class TaskManager:
             for name in os.listdir(self.TASKS_DIR):
                 task_id, ext = os.path.splitext(name)
                 if ext == ".json" and task_id not in self._tasks and is_valid_id("task", task_id):
-                    self._load(os.path.join(self.TASKS_DIR, name))
+                    self._load(name)
     
     def _persist(self, task: Task) -> None:
         try:
@@ -141,9 +141,10 @@ class TaskManager:
         except (OSError, TypeError, ValueError):
             logger.exception("Could not persist task %s", task.task_id)
     
-    def _load(self, path: str) -> Optional[Task]:
+    def _load(self, name: str) -> Optional[Task]:
         """Read a task this process did not create; unfinished means lost."""
         try:
+            path = safe_join(self.TASKS_DIR, name)
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             task = Task(**{

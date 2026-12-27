@@ -1,0 +1,200 @@
+{
+  "suite": "experiment",
+  "date": "2026-12-27T06:30:11+00:00",
+  "git_commit": "09dc2d7ecdebf6bf05772aee76128bf9ee826ab8",
+  "uncommitted_backend_app_files": [
+    "M backend/app/engine/checkpoint.py"
+  ],
+  "load_average_at_start": [
+    1.39,
+    0.53,
+    0.42
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    3.36,
+    1.92,
+    0.99
+  ],
+  "policy": "rule",
+  "agents": 500,
+  "ticks": 48,
+  "replicates": 5,
+  "scenarios": 3,
+  "repetitions": 3,
+  "runner_identical_log_hashes_across_concurrency": true,
+  "results": [
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 1,
+      "wall_s": {
+        "median": 5.0208,
+        "min": 4.972,
+        "max": 5.3658,
+        "n": 3
+      },
+      "speedup_vs_1": 1.0,
+      "runs_per_s": 2.988,
+      "samples": [
+        {
+          "wall_s": 4.972004482999182,
+          "runs": 15
+        },
+        {
+          "wall_s": 5.020775526001671,
+          "runs": 15
+        },
+        {
+          "wall_s": 5.365795687001082,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 2,
+      "wall_s": {
+        "median": 7.2737,
+        "min": 6.8399,
+        "max": 7.4254,
+        "n": 3
+      },
+      "speedup_vs_1": 0.69,
+      "runs_per_s": 2.062,
+      "samples": [
+        {
+          "wall_s": 7.425405925001542,
+          "runs": 15
+        },
+        {
+          "wall_s": 7.273696606000158,
+          "runs": 15
+        },
+        {
+          "wall_s": 6.839927203000116,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 4,
+      "wall_s": {
+        "median": 9.4544,
+        "min": 8.6016,
+        "max": 9.4557,
+        "n": 3
+      },
+      "speedup_vs_1": 0.531,
+      "runs_per_s": 1.587,
+      "samples": [
+        {
+          "wall_s": 8.601564944998245,
+          "runs": 15
+        },
+        {
+          "wall_s": 9.455726682001114,
+          "runs": 15
+        },
+        {
+          "wall_s": 9.454447228999925,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 1,
+      "wall_s": {
+        "median": 9.6319,
+        "min": 9.1285,
+        "max": 10.0783,
+        "n": 3
+      },
+      "speedup_vs_1": 1.0,
+      "runs_per_s": 1.557,
+      "samples": [
+        {
+          "wall_s": 9.631933642998774,
+          "submit_s": 0.03353269199942588,
+          "runs": 15
+        },
+        {
+          "wall_s": 9.128507638000883,
+          "submit_s": 0.029432912000629585,
+          "runs": 15
+        },
+        {
+          "wall_s": 10.078284145998623,
+          "submit_s": 0.026282137998350663,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 2,
+      "wall_s": {
+        "median": 13.565,
+        "min": 10.0726,
+        "max": 13.939,
+        "n": 3
+      },
+      "speedup_vs_1": 0.71,
+      "runs_per_s": 1.106,
+      "samples": [
+        {
+          "wall_s": 13.56500808400233,
+          "submit_s": 0.10054808299901197,
+          "runs": 15
+        },
+        {
+          "wall_s": 13.938981127997977,
+          "submit_s": 0.06573592899803771,
+          "runs": 15
+        },
+        {
+          "wall_s": 10.072600924999279,
+          "submit_s": 0.08898591700199177,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 4,
+      "wall_s": {
+        "median": 13.6837,
+        "min": 12.6576,
+        "max": 15.0074,
+        "n": 3
+      },
+      "speedup_vs_1": 0.704,
+      "runs_per_s": 1.096,
+      "samples": [
+        {
+          "wall_s": 12.65758102700056,
+          "submit_s": 0.2314993530017091,
+          "runs": 15
+        },
+        {
+          "wall_s": 13.683680217000074,
+          "submit_s": 0.13209442500010482,
+          "runs": 15
+        },
+        {
+          "wall_s": 15.007398957000987,
+          "submit_s": 0.1590744880013517,
+          "runs": 15
+        }
+      ]
+    }
+  ]
+}

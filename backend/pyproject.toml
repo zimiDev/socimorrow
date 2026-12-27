@@ -1,7 +1,7 @@
 [project]
 name = "socimorrow-backend"
-version = "0.1.2"
-description = "Explore reactions through multi-agent social simulations"
+version = "1.0.0"
+description = "Open-source AI Decision Lab for multi-agent decision experimentation"
 requires-python = ">=3.11,<3.13"
 license = { text = "AGPL-3.0" }
 authors = [
@@ -9,34 +9,37 @@ authors = [
     { name = "MiroFish Team" }
 ]
 
+# Core runtime: native engine, Decision Lab, model providers and the web server.
 dependencies = [
-    # Core framework
     "flask>=3.0.0",
     "flask-cors>=6.0.0",
-    
-    # LLM
+    # Production WSGI server (serve.py; single process, run state is process-local)
+    "waitress>=3.0.2",
+    # Model providers. openai stays in the core: the "openai" and "gemini" (and
+    # "ollama") adapters are built on its client, and it is small (no ML stack).
     "openai>=1.0.0",
-    
+    "httpx>=0.27.0",
+    # Engine metrics and memory
+    "numpy>=1.26",
+    "python-dotenv>=1.0.0",
+]
+
+# Optional MiroFish-derived pipeline (graph build, OASIS simulation, report agent).
+# Off unless SOCIMORROW_ENABLE_LEGACY=true; see docs/legacy.md.
+[project.optional-dependencies]
+legacy = [
     # Zep Cloud
     "zep-cloud==3.25.0",
-    "httpx>=0.27.0",
-    
+
     # OASIS social media simulation
     "camel-oasis==0.2.5",
     "camel-ai==0.2.78",
     "mcp>=1.24,<2",
-    
-    # Production WSGI server (serve.py; single process, simulation state is process-local)
-    "waitress>=3.0.2",
 
-    # File processing
+    # Document processing and encoding detection
     "PyMuPDF>=1.24.0",
-    # Encoding detection (supports non-UTF-8 text files)
     "charset-normalizer>=3.0.0",
     "chardet>=5.0.0",
-    
-    # Utilities
-    "python-dotenv>=1.0.0",
     "pydantic>=2.0.0",
 
     # Pulled in by camel-oasis; listed here so uv installs the CPU build on Linux
@@ -52,6 +55,11 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "legacy: needs the optional legacy extra; skipped when it is not installed",
 ]
 
 [tool.hatch.build.targets.wheel]

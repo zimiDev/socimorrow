@@ -22,6 +22,7 @@
       </div>
 
       <div class="header-right">
+        <SourceLink />
         <LanguageSwitcher />
         <div class="step-divider"></div>
         <div class="workflow-step">
@@ -96,6 +97,7 @@ import { generateOntology, getProject, buildGraph, getTaskStatus, getGraphData }
 import { createPollGuard, createPoller } from '../utils/pollGuard'
 import { getPendingUpload, clearPendingUpload } from '../store/pendingUpload'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import SourceLink from '../components/SourceLink.vue'
 import ErrorBanner from '../components/ErrorBanner.vue'
 
 const route = useRoute()

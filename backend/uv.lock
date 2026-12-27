@@ -1780,24 +1780,29 @@ wheels = [
 
 [[package]]
 name = "socimorrow-backend"
-version = "0.1.2"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "flask" },
+    { name = "flask-cors" },
+    { name = "httpx" },
+    { name = "numpy" },
+    { name = "openai" },
+    { name = "python-dotenv" },
+    { name = "waitress" },
+]
+
+[package.optional-dependencies]
+legacy = [
     { name = "camel-ai" },
     { name = "camel-oasis" },
     { name = "chardet" },
     { name = "charset-normalizer" },
-    { name = "flask" },
-    { name = "flask-cors" },
-    { name = "httpx" },
     { name = "mcp" },
-    { name = "openai" },
     { name = "pydantic" },
     { name = "pymupdf" },
-    { name = "python-dotenv" },
     { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-    { name = "waitress" },
     { name = "zep-cloud" },
 ]
 
@@ -1809,23 +1814,25 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "camel-ai", specifier = "==0.2.78" },
-    { name = "camel-oasis", specifier = "==0.2.5" },
-    { name = "chardet", specifier = ">=5.0.0" },
-    { name = "charset-normalizer", specifier = ">=3.0.0" },
+    { name = "camel-ai", marker = "extra == 'legacy'", specifier = "==0.2.78" },
+    { name = "camel-oasis", marker = "extra == 'legacy'", specifier = "==0.2.5" },
+    { name = "chardet", marker = "extra == 'legacy'", specifier = ">=5.0.0" },
+    { name = "charset-normalizer", marker = "extra == 'legacy'", specifier = ">=3.0.0" },
     { name = "flask", specifier = ">=3.0.0" },
     { name = "flask-cors", specifier = ">=6.0.0" },
     { name = "httpx", specifier = ">=0.27.0" },
-    { name = "mcp", specifier = ">=1.24,<2" },
+    { name = "mcp", marker = "extra == 'legacy'", specifier = ">=1.24,<2" },
+    { name = "numpy", specifier = ">=1.26" },
     { name = "openai", specifier = ">=1.0.0" },
-    { name = "pydantic", specifier = ">=2.0.0" },
-    { name = "pymupdf", specifier = ">=1.24.0" },
+    { name = "pydantic", marker = "extra == 'legacy'", specifier = ">=2.0.0" },
+    { name = "pymupdf", marker = "extra == 'legacy'", specifier = ">=1.24.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
-    { name = "torch", marker = "sys_platform != 'linux' and sys_platform != 'win32'", specifier = ">=2.4" },
-    { name = "torch", marker = "sys_platform == 'linux' or sys_platform == 'win32'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "torch", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'legacy'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "torch", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'legacy'", specifier = ">=2.4" },
     { name = "waitress", specifier = ">=3.0.2" },
-    { name = "zep-cloud", specifier = "==3.25.0" },
+    { name = "zep-cloud", marker = "extra == 'legacy'", specifier = "==3.25.0" },
 ]
+provides-extras = ["legacy"]
 
 [package.metadata.requires-dev]
 dev = [
