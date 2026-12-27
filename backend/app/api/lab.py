@@ -77,6 +77,9 @@ def route(rule: str, method: str = "GET", status: int = 200, limited: bool = Fal
                     return result
                 return jsonify(success=True, data=result), status
             except LabError as error:
+                if error.status == 503 and error.public_message == "the server is shutting down":
+                    # Preserve the existing documented readiness response, not exception text.
+                    return _fail("the server is shutting down", 503)
                 if error.status >= 500:
                     current_app.logger.warning("Lab service returned status %s", error.status)
                     return _fail("The lab service is unavailable; try again later.", error.status)
