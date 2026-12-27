@@ -17,7 +17,10 @@ passed (lint, core and legacy tests, frontend builds, both E2E jobs, dependency 
 build and smoke test) and both CodeQL analyses ran, but the CodeQL results check failed with two
 new alerts: `backend/app/lab/store.py` (SQL built from user input, high) and
 `backend/app/api/lab.py` (exception text in a response, medium). Both have code changes made
-after `51dc3f5`; neither those changes nor any later commit has run. The sections below describe the state before the push.
+after `51dc3f5`. At `b6e9435` (checked 2026-12-27 with `gh pr checks 12`) every check passed,
+including the CodeQL results check, with no open alerts on the pull request ref; CI reported core
+388 passed and 23 skipped, legacy 642 passed, mocked E2E 121 passed and real E2E 1 passed. The
+sections below describe the state before the push.
 
 ## Failed runs (all of them, 2026-12-25 10:30 to 2026-12-26 12:45 UTC)
 

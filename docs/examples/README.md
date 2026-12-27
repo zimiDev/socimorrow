@@ -64,8 +64,8 @@ effect largely restates that assumption.
 | 3 | Plain notice (baseline) | 0.012 | 0.00 | 0.5133 | -0.1194 | 0.1069 |
 
 Hypotheses (paired difference in `share_oppose` against the baseline, 95% CI): cost explanation
--0.0153 [-0.0273, -0.0034], *supported*; loyalty discount -0.2100 [-0.2367, -0.1833],
-*supported*. The first is "supported" but small: about 1.5 percentage points of agents.
+-0.0153 [-0.0273, -0.0034], *supported (below practical threshold)*; loyalty discount -0.2100
+[-0.2367, -0.1833], *supported*. The first is small: about 1.5 percentage points of agents.
 
 ## 2. Policy research
 
@@ -79,7 +79,8 @@ distance, is a modelling assumption.
 | 2 | No outreach (baseline) | 0.564 | 0.00 | 0.0036 | 0.1684 |
 | 3 | Strong advocacy | 0.000 | 0.00 | 0.0006 | 0.1853 |
 
-Hypotheses: information raises `mean_opinion` by 0.0058 [0.0037, 0.0079], *supported*; advocacy
+Hypotheses: information raises `mean_opinion` by 0.0058 [0.0037, 0.0079], *supported (below practical
+threshold)*; advocacy
 raises `variance` by 0.0169 [0.0136, 0.0201], *supported*. The change in mean opinion is tiny on a
 scale from -1 to 1. A consistent direction across seeds is not a meaningful effect size.
 
@@ -91,7 +92,7 @@ scale from -1 to 1. A consistent direction across seeds is not a meaningful effe
 | 2 | Broad announcement | 0.782 | 0.54 | -0.0010 | 6937.8 | 0.1406 |
 | 3 | No campaign (baseline) | 0.200 | 0.00 | -0.0053 | 6548.8 | 0.1402 |
 
-Both hypotheses come out *supported* (differences +0.0044 [0.0017, 0.0070] and +0.0045
+Both hypotheses come out *supported (below practical threshold)* (differences +0.0044 [0.0017, 0.0070] and +0.0045
 [0.0038, 0.0052] in `mean_opinion`), yet this run does **not** separate the two approaches. The
 tournament says so itself: the first-ranked scenario came first in only 46% of bootstrap
 resamples, fewer than the second (54%), and the report lists that as a counterargument. The
