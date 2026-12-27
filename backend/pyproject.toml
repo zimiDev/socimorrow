@@ -1,7 +1,7 @@
 [project]
 name = "socimorrow-backend"
 version = "1.0.0"
-description = "Explore reactions through multi-agent social simulations"
+description = "Open-source AI Decision Lab for multi-agent decision experimentation"
 requires-python = ">=3.11,<3.13"
 license = { text = "AGPL-3.0" }
 authors = [
