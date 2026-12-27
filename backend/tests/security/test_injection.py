@@ -38,6 +38,28 @@ def test_sql_text_is_data(api, service):
         service.store.find("workspaces", {"1=1 OR id": "x"})
 
 
+def test_update_identifiers_are_schema_owned(api, service):
+    created = api.post("/workspaces", {"name": "Original"})
+    store = service.store
+    hostile = "name = 'changed', description"
+    with pytest.raises(ValueError):
+        store.update("workspaces", {"id": created["id"]}, {hostile: "bad"})
+    with pytest.raises(ValueError):
+        store.update("workspaces", {"id OR 1=1": created["id"]}, {"name": "bad"})
+    value = "x'); DROP TABLE workspaces;--"
+    assert store.update("workspaces", {"id": created["id"]}, {"name": value}) == 1
+    assert store.get("workspaces", created["id"])["name"] == value
+
+
+def test_lab_5xx_does_not_expose_exception_detail(api, service, monkeypatch):
+    def broken(*args, **kwargs):
+        raise LabError("internal sensitive diagnostic", 503)
+    monkeypatch.setattr(service, "create_workspace", broken)
+    response = api.raw.post("/api/lab/workspaces", json={"name": "Test"})
+    assert response.status_code == 503
+    assert "internal sensitive diagnostic" not in response.get_json()["error"]
+
+
 def test_export_entry_names_and_text_are_inert(api, service):
     experiment_id, _ = small_experiment(api, size=20, ticks=3)
     api.post(f"/experiments/{experiment_id}/scenarios", {"name": "../../evil\n<script>x</script>"})
