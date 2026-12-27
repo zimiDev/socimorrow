@@ -1,6 +1,6 @@
 # CI/CD status
 
-Checked 2026-12-27 against `zimiDev/socimorrow` with `gh`. No runs were re-run.
+Updated 2026-12-27 against `zimiDev/socimorrow` and PR #12. Earlier local and billing-lock evidence is retained below.
 
 ## Summary
 
@@ -8,8 +8,7 @@ Checked 2026-12-27 against `zimiDev/socimorrow` with `gh`. No runs were re-run.
   other is a Dependabot updater error. None is a code or workflow failure.**
 - **The lock has since been lifted.** All 9 runs from 2026-12-26 17:56 UTC to the check
   succeeded, on `main` up to `dc4b050`.
-- Those successes are for the code on GitHub. **This branch is not pushed, so neither its
-  code nor its workflow changes have run on GitHub Actions.**
+- PR #12 is now pushed. [Initial CI](https://github.com/zimiDev/socimorrow/actions/runs/52070849785) passed all ten jobs, including the amd64 container smoke test. [Security follow-up](https://github.com/zimiDev/socimorrow/actions/runs/52072314256) reported no new CodeQL alerts; its paired CI caught a shutdown-response regression. A follow-up preserves the documented response without exposing arbitrary exception text. Check the [latest PR checks](https://github.com/zimiDev/socimorrow/pull/12/checks) before merging.
 
 ## Update 2026-12-27: pull request #12
 
@@ -67,11 +66,8 @@ ran, so no image was published by them.
 
 ## Blocked
 
-- **Docker build, container smoke test, compose up, healthcheck and SIGTERM in a
-  container: no Docker daemon on this machine.** `smoke-test.sh` (which runs
-  `lab_smoke.py` and checks the exit code of `docker stop`) has not been run;
-  `lab_smoke.py` itself was run against `serve.py`.
-- GitHub execution of the changed workflows: needs a push.
+- Local Docker execution was blocked by the lack of a Docker daemon. The PR's remote amd64 build and smoke test subsequently passed. Deployment of the final release remains unverified.
+- Final-commit CI and CodeQL must pass before merging; see the PR checks.
 
 ## Merge note
 

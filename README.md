@@ -7,6 +7,8 @@
 
 **SociMorrow — An open-source AI Decision Lab for multi-agent decision experimentation.**
 
+> v1.0.0 candidate; see [releases](https://github.com/zimiDev/socimorrow/releases) for published versions.
+
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab)
 ![Node](https://img.shields.io/badge/node-20.19%2B%20%7C%2022.12%2B-339933)
@@ -63,7 +65,7 @@ cp .env.example .env   # set SOCIMORROW_USERNAME and SOCIMORROW_PASSWORD
 docker compose up -d --build
 ```
 
-The app is published on `127.0.0.1:3000` only, and the image targets linux/amd64. CI builds and smoke-tests the image; the Compose setup has not been verified (see [limitations](docs/limitations.md)). Production use, reverse proxy, backups and upgrades are covered in the [deployment guide](docs/deployment.md).
+The app is published on `127.0.0.1:3000` only, and the image targets linux/amd64. The pull-request CI has passed the amd64 Docker build and container smoke test; a fresh deployment of the final release is still pending (see [limitations](docs/limitations.md)). Production use, reverse proxy, backups and upgrades are covered in the [deployment guide](docs/deployment.md).
 
 ## Using a language model
 
@@ -111,7 +113,7 @@ npm run build                         # frontend build
 (cd frontend && npm run test:e2e:real)  # Playwright, real backend
 ```
 
-Playwright browsers must be installed first. Without the `legacy` extra, legacy backend tests are skipped. GitHub Actions runs these on pull requests; see [CI status](docs/ci/status.md).
+Playwright browsers must be installed first. Without the `legacy` extra, legacy backend tests are skipped. See the [v1.0 pull request checks](https://github.com/zimiDev/socimorrow/pull/12/checks) for current CI status; a passing earlier run is not proof for a newer commit.
 
 ## Security model
 

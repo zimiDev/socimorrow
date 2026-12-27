@@ -64,13 +64,9 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 ## Verification status
 
-* GitHub Actions runs again (an earlier account billing lock is lifted). On 2026-12-27 every
-  CI job on pull request #12 passed at `51dc3f5`, including the amd64 Docker build and smoke
-  test; its CodeQL check reported two new alerts, addressed in later changes but not yet
-  re-scanned. Later changes are not covered until they have run. See [CI status](ci/status.md).
-* **The Compose setup is unverified**; only linux/amd64 is targeted.
-* The public demo publishing workflow has succeeded once (manual run); the published page
-  was not checked in these audits.
+* PR #12 has remote CI evidence, including a passing amd64 container build and smoke test. Check the latest [PR checks](https://github.com/zimiDev/socimorrow/pull/12/checks) for current status.
+* Only linux/amd64 is targeted; a fresh deployment of the final release has not been verified.
+* Publishing the v1.0 public demo remains pending.
 
 ## Legacy pipeline
 
