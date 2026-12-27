@@ -4,28 +4,53 @@ All notable changes to SociMorrow are documented here.
 
 ## [Unreleased]
 
-Work towards v0.2.0. Not released yet; remote CI has not run (GitHub Actions unavailable on this account).
+## [1.0.0] - Unreleased
+
+SociMorrow becomes an AI Decision Lab for multi-agent decision experimentation, with its own simulation engine. Results come from synthetic, uncalibrated models and are not forecasts of real opinion.
+
+### Added
+- Native event-driven multi-agent engine (`backend/app/engine`), independent of the legacy stack: seeded PCG32 randomness, four network types, synthetic populations, rule-based behaviour, bounded-confidence influence, diffusion, interventions, budgets, pause/resume/cancel, checkpoints and crash recovery.
+- Decision Lab domain layer and `/api/lab`, stored in SQLite with versioned migrations: workspaces, experiments, hypotheses, population snapshots, scenarios, interventions and replicated runs.
+- What-If tools: scenario branching, parameter sweeps and one-at-a-time sensitivity.
+- Decision Tournament: weighted sum and TOPSIS, thresholds, bootstrap rank stability, downside risk, dominance and rule-based counterarguments with evidence ids.
+- Lab analytics: t-based 95% confidence intervals, Hedges' g, between-run variability and opinion dynamics, labelled observed, heuristic or estimate.
+- Evidence-linked decision reports (optional, separately marked language-model narrative), experiment templates and zip/JSON/CSV exports.
+- Provider layer: offline (default), OpenAI-compatible, Anthropic, Gemini and Ollama, with retries, budgets, usage tracking and validated structured output.
+- Experiment-first web UI for the lab.
+- Offline browser Decision Lab demo on a JavaScript port of the engine.
+- Operations: `GET /health` and `GET /ready`, request ids, optional JSON logs, graceful shutdown that checkpoints active runs, and a release workflow that attaches a source-and-UI archive with checksums.
+- Documentation: architecture, engine and lab references, methodology, deployment, providers, troubleshooting, limitations, worked examples, roadmap, Code of Conduct, issue forms and PR template.
+- Legacy pipeline analytics API: lexicon sentiment and stance, opinion evolution by round, polarization, scenario comparison, fork with overrides, reproducibility manifest, JSON/CSV/zip exports, token/latency usage tracking (cost only when prices are configured) and a limitations block with bootstrap confidence intervals. See `docs/features/analytics.md`. No UI for it.
+- Legacy pipeline: `DELETE /api/simulation/<id>`; optional `seed` on start.
+- Frontend: error states with Retry, responsive header, faster graph rendering, keyboard and screen-reader fixes, 404 page, upload rejection reasons, lazy-loaded routes and a Playwright E2E suite.
+- CI workflow definitions: Python/Node matrix, dependency audits, Docker build smoke test, E2E jobs, CodeQL and Dependabot.
+
+### Changed
+- The MiroFish-derived document pipeline is now an optional integration: it needs the `legacy` extra and `SOCIMORROW_ENABLE_LEGACY=true`, otherwise its routes return 503. Its UI moved under `/legacy`.
+- The core install no longer includes camel-oasis, camel-ai, zep-cloud or torch, and starts without LLM or Zep keys.
+- Docker builds the core runtime by default (`WITH_LEGACY=1` adds the pipeline), installs from `uv.lock`, has a HEALTHCHECK and is amd64-only; `requirements*.txt` removed.
+- New SociMorrow logo (orbit "S" mark) everywhere. The previous mark is no longer used.
+- The Flask reloader is opt-in (`FLASK_USE_RELOADER=true`).
+- Generated legacy reports end with a Limitations section.
+
+### Removed
+- `backend/scripts/test_profile_format.py`.
+- Markdown issue templates, replaced by issue forms.
 
 ### Security
-- Strict id validation and contained paths everywhere; recursive error redaction (no tracebacks or raw exception text in responses, tasks or state files); escaping markdown renderer and CSP against stored XSS; Host allowlist (`TRUSTED_HOSTS`) against DNS rebinding; rate limits for expensive endpoints and failed logins; parameter bounds; graph reads limited to local projects; report chat history filtering; upload checks (PDF magic bytes, size, page and text caps); LLM client timeouts.
-- Dependencies: OSV advisory entries in the lockfile reduced from 564 (34 packages) to 27 (6 packages held back by camel-oasis, documented in `.github/pip-audit-ignore.txt`).
+- Internal security audit of the engine, lab, providers and API (`docs/security/audit-v1.md`); 11 findings fixed (3 medium, 8 low), including atomic login rate limiting, refusal to listen beyond loopback without a login, per-request language-model budget enforcement, run queue cap, SSRF hardening and report/export escaping.
+- Strict id validation and contained paths everywhere; recursive error redaction; escaping markdown renderer and CSP against stored XSS; Host allowlist (`TRUSTED_HOSTS`) against DNS rebinding; rate limits for expensive endpoints and failed logins; parameter bounds; upload checks; LLM client timeouts.
+- Legacy pipeline: graph reads limited to local projects; report chat history filtering.
+- Dependencies: OSV advisory entries in the lockfile reduced from 564 (34 packages) to 27 (6 packages held back by camel-oasis, documented in `.github/pip-audit-ignore.txt`). The held-back packages belong to the optional legacy extra.
 
 ### Fixed
 - Opening or refreshing the simulation page no longer force-restarts a running or finished simulation; restarting ends the previous process.
-- Startup reconciliation of runs, preparations, reports and tasks left over from a crash or restart (stale items are marked failed or stopped).
+- Startup reconciliation of runs, preparations, reports and tasks left over from a crash or restart.
 - Single-platform runs now complete; COMPLETED only when every requested platform finished; atomic state writes; concurrent prepare/report guarded; tasks persisted; bad input returns 400 instead of 500.
+- Docker runtime image includes the `locales` files.
 
-### Added
-- Analytics API: lexicon sentiment and stance, opinion evolution by round, polarization, scenario comparison, fork a simulation with overrides, reproducibility manifest, JSON/CSV/zip exports, token/latency usage tracking (cost only when prices are configured), limitations block with bootstrap confidence intervals. See `docs/features/analytics.md`. The UI for these is not built yet.
-- `DELETE /api/simulation/<id>`; optional `seed` on start.
-- Frontend: error states with Retry, responsive header, faster graph rendering, keyboard and screen-reader fixes, 404 page, upload rejection reasons, lazy-loaded routes, Playwright E2E suite (32 tests, mocked API).
-- CI: Python/Node matrix, dependency audits, Docker build smoke test, E2E job, CodeQL, Dependabot.
-
-### Changed
-- New SociMorrow logo (orbit "S" mark) everywhere: favicon, app header, README logos, social preview, screenshots and the sandbox demo header. The previous mark is no longer used.
-- Docker installs from `uv.lock`, has a HEALTHCHECK and is amd64-only for now; `requirements*.txt` removed.
-- The Flask reloader is opt-in (`FLASK_USE_RELOADER=true`).
-- Generated reports end with a Limitations section.
+### Known limitations
+Models are uncalibrated; provider adapters were tested against mock transports only; single operator, SQLite only; the Docker setup and the v1.0 workflows are not yet verified on this branch. See `docs/limitations.md`.
 
 ## [0.1.2] - 2026-12-26
 
