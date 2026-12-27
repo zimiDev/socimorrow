@@ -54,6 +54,10 @@ service.interceptors.response.use(
     if (typeof apiError === 'string' && apiError) {
       error.message = apiError
     }
+    // The optional legacy pipeline without its keys: say what to do instead
+    if (error.response?.status === 503 && error.message.startsWith('legacy pipeline')) {
+      error.message = i18n.global.t('lab.legacy.notConfigured')
+    }
     
     return Promise.reject(error)
   }

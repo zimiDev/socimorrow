@@ -4,12 +4,15 @@
     <nav class="navbar">
       <div class="nav-brand"><img src="../assets/logo/socimorrow-logo-dark.svg" alt="SociMorrow" class="brand-logo" /></div>
       <div class="nav-links">
+        <router-link to="/" class="sandbox-link">{{ $t('lab.legacy.back') }}</router-link>
         <a href="/demo/" class="sandbox-link">Interactive demo</a>
         <LanguageSwitcher />
       </div>
     </nav>
 
     <main class="main-content">
+      <p class="legacy-note" role="note">{{ $t('lab.legacy.banner') }}</p>
+
       <!-- Upper half: hero area -->
       <section class="hero-section">
         <div class="hero-left">
@@ -435,6 +438,14 @@ const launch = () => {
 </script>
 
 <style scoped>
+.legacy-note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 8px 12px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+
 .rejected-list {
   list-style: none;
   margin-top: 8px;
@@ -1062,6 +1073,20 @@ const launch = () => {
 }
 
 /* Responsive */
+@media (max-width: 500px) {
+  .navbar {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 1024px) {
   .dashboard-section {
     flex-direction: column;
