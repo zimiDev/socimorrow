@@ -56,4 +56,4 @@ def test_draining_is_not_ready_and_accepts_no_runs(app):
     assert client.get("/ready").get_json()["reasons"] == ["shutting down"]
     response = client.post(f"/api/lab/experiments/{experiment['id']}/runs", json={})
     assert response.status_code == 503
-    assert response.get_json()["error"] == "The lab service is unavailable; try again later."
+    assert response.get_json()["error"] == "the server is shutting down"
