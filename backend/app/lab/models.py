@@ -43,8 +43,8 @@ class LabError(Exception):
 
     def __init__(self, message: str, status: int = 400):
         super().__init__(message)
-        self.public_message = message
         self.status = status
+        self.public_message = message
 
 
 @dataclass(frozen=True)
