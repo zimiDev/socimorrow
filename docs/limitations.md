@@ -64,10 +64,9 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 ## Verification status
 
-* **Remote CI has not run**: GitHub Actions jobs do not start because of an account billing lock.
-  Test evidence is local.
-* **The Docker image and compose setup are unverified**; only linux/amd64 is targeted.
-* The public demo publishing workflow has not run.
+* PR #12 has remote CI evidence, including a passing amd64 container build and smoke test. Check the latest [PR checks](https://github.com/zimiDev/socimorrow/pull/12/checks) for current status.
+* Only linux/amd64 is targeted; a fresh deployment of the final release has not been verified.
+* Publishing the v1.0 public demo remains pending.
 
 ## Legacy pipeline
 
