@@ -11,7 +11,7 @@ from ..engine import ENGINE_VERSION
 from ..lab import exports, models, templates
 from ..lab.models import LabError, LabSettings
 from ..providers import PROVIDERS, ProviderError, describe, test_connection
-from ..utils.errors import internal_error_response, mark_public_error
+from ..utils.errors import internal_error_response, mark_public_error, sanitize_text
 from ..utils.ids import is_valid_id
 
 lab_bp = Blueprint("lab", __name__)
@@ -77,7 +77,10 @@ def route(rule: str, method: str = "GET", status: int = 200, limited: bool = Fal
                     return result
                 return jsonify(success=True, data=result), status
             except LabError as error:
-                return _fail(str(error), error.status)
+                if error.status >= 500:
+                    current_app.logger.warning("Lab service returned status %s", error.status)
+                    return _fail("The lab service is unavailable; try again later.", error.status)
+                return _fail(sanitize_text(error.public_message), error.status)
             except Exception:
                 return internal_error_response()
 
