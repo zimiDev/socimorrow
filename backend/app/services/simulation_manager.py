@@ -282,7 +282,7 @@ class SimulationManager:
         """
         state = self._load_simulation_state(simulation_id)
         if not state:
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
         
         try:
             state.status = SimulationStatus.PREPARING
@@ -542,13 +542,13 @@ class SimulationManager:
         """Get the simulation's Agent Profiles"""
         state = self._load_simulation_state(simulation_id)
         if not state:
-            raise ValueError(f"Simulation does not exist: {simulation_id}")
+            raise PublicError(f"Simulation does not exist: {simulation_id}")
 
         if platform is None:
             platform = state.get_default_platform()
 
         if platform not in {"twitter", "reddit"}:
-            raise ValueError(f"Unsupported platform: {platform}")
+            raise PublicError(f"Unsupported platform: {platform}")
 
         sim_dir = self._get_simulation_dir(simulation_id)
         profile_path = os.path.join(

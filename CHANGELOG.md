@@ -4,7 +4,7 @@ All notable changes to SociMorrow are documented here.
 
 ## [Unreleased]
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-27
 
 SociMorrow becomes an AI Decision Lab for multi-agent decision experimentation, with its own simulation engine. Results come from synthetic, uncalibrated models and are not forecasts of real opinion.
 
