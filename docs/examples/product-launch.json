@@ -1,0 +1,44 @@
+{
+  "workspace": {"name": "Examples"},
+  "experiment": {
+    "title": "Product launch: broad announcement or early adopters first",
+    "research_question": "Which launch approach builds more support for the new product?",
+    "decision_objective": "Raise support and reach without splitting the audience.",
+    "base_seed": 7,
+    "replicates": 5,
+    "config": {"ticks": 48, "topic": "the new product"},
+    "objectives": [
+      {"metric": "mean_opinion", "direction": "maximize", "weight": 0.5},
+      {"metric": "reach", "direction": "maximize", "weight": 0.3},
+      {"metric": "variance", "direction": "minimize", "weight": 0.2}
+    ]
+  },
+  "population": {
+    "name": "consumers",
+    "spec": {
+      "size": 300,
+      "groups": [
+        {"name": "enthusiasts", "share": 0.2, "opinion": {"type": "normal", "mean": 0.4, "std": 0.3},
+         "traits": {"influence": {"type": "normal", "mean": 0.45, "std": 0.12}}},
+        {"name": "mainstream", "share": 0.55, "opinion": {"type": "normal", "mean": 0.0, "std": 0.3}},
+        {"name": "sceptics", "share": 0.25, "opinion": {"type": "normal", "mean": -0.35, "std": 0.3}}
+      ],
+      "network": {"type": "small_world", "k": 8, "beta": 0.1}
+    }
+  },
+  "scenarios": [
+    {"name": "No campaign", "baseline": true, "interventions": []},
+    {"name": "Broad announcement", "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": 0.6, "text": "Announcing the new product.", "target": {"fraction": 0.6}}
+    ]},
+    {"name": "Early adopters first", "interventions": [
+      {"type": "inject_post", "tick": 2, "stance": 0.7, "text": "Early access for enthusiasts.", "target": {"group": "enthusiasts"}},
+      {"type": "exposure_boost", "tick": 2, "stance": 0.7, "duration": 24, "target": {"group": "mainstream"}},
+      {"type": "inject_post", "tick": 12, "stance": 0.5, "text": "What early users are saying.", "target": {"fraction": 0.4}}
+    ]}
+  ],
+  "hypotheses": [
+    {"scenario": "Broad announcement", "statement": "A broad announcement raises mean support.", "metric": "mean_opinion", "direction": "increase"},
+    {"scenario": "Early adopters first", "statement": "Seeding enthusiasts raises mean support.", "metric": "mean_opinion", "direction": "increase"}
+  ]
+}
