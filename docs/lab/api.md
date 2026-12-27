@@ -21,7 +21,7 @@ multi-tenant one.
 
 | Method and path | Purpose |
 |---|---|
-| GET `/meta` | versions, limits, metric names and kinds, parameter bounds and `parameter_types` (`integer`, `number`, `boolean`) |
+| GET `/meta` | versions, `source_url` (`SOCIMORROW_SOURCE_URL`), limits, metric names and kinds, parameter bounds and `parameter_types` (`integer`, `number`, `boolean`) |
 | GET `/templates`, `/templates/<key>` | experiment templates |
 | GET `/population-templates` | population templates (synthetic) |
 | GET `/providers` | providers without secrets; which one is active |
@@ -46,7 +46,7 @@ multi-tenant one.
 | DELETE `/interventions/<int>` | |
 | POST `/experiments/<exp>/sweeps` | `{parameters: {key: [values]}, mode?: grid or one_at_a_time, base_scenario_id?}` |
 | GET `/experiments/<exp>/sensitivity` | `metric?`, `reference_id?` |
-| GET, POST `/experiments/<exp>/runs` | `{scenario_ids?, replicates?, agent_policy?: rule or llm}`; 202 |
+| GET, POST `/experiments/<exp>/runs` | `{scenario_ids?, replicates?, agent_policy?: rule or llm}`; 202. 409 if language-model agents are asked for while the active provider is `offline` |
 | GET `/runs/<run>` | status, progress, manifest, summary, usage |
 | POST `/runs/<run>/pause`, `resume`, `cancel` | 202; takes effect at the next tick |
 | GET `/runs/<run>/events` | `cursor`, `limit` (up to 2000) |

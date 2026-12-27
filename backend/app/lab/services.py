@@ -14,11 +14,11 @@ import numpy as np
 from ..engine import ENGINE_VERSION, PopulationEngine, Scenario, parameter_sweep
 from ..engine.events import canonical_json
 from ..lifecycle import is_shutting_down
-from ..providers import build_provider
+from ..providers import ProviderError, build_provider
 from . import analytics, models, templates, tournament
 from . import report as reporting
 from .models import COMPARABLE_METRICS, LabError, LabSettings
-from .runs import ACTIVE, RunManager, final_outcomes, load_population
+from .runs import ACTIVE, OFFLINE_LLM_MESSAGE, RunManager, final_outcomes, load_population
 from .store import SQLiteStore
 
 DEFAULT_BOOTSTRAP = 1000
@@ -620,6 +620,8 @@ class LabService:
             raise LabError("too many runs are queued; try again later", 429)
         population_row = self.store.get("populations", experiment["population_id"])
         population = load_population(population_row)
+        if (data.get("agent_policy") == "llm" or any(a.policy == "llm" for a in population.agents)):
+            self._require_llm_provider()
         ticks = experiment["config"]["ticks"]
         conditions = self._conditions_hash(experiment, population_row["hash"])
         rows = []
@@ -649,6 +651,15 @@ class LabService:
         for row in rows:
             self.runs.submit(row["id"])
         return [self.run(row["id"]) for row in rows]
+
+    def _require_llm_provider(self) -> None:
+        """Refuse language-model runs that would only record offline placeholders."""
+        try:
+            name = self.runs.provider_factory().name
+        except ProviderError:
+            return  # a misconfigured provider is reported by the run itself
+        if name == "offline":
+            raise LabError(OFFLINE_LLM_MESSAGE, 409)
 
     def run(self, run_id: str, detail: bool = False) -> dict:
         row = self._get("runs", run_id, "Run")

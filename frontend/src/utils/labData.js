@@ -28,7 +28,12 @@ export const formatNumber = (value, digits = 4) => {
   if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'
   return String(Number(Number(value).toPrecision(digits)))
 }
-export const formatCi = (ci) => ci ? `[${formatNumber(ci[0])}, ${formatNumber(ci[1])}]` : '—'
+// A zero-width interval means equal replicates, not certainty
+export const NO_VARIATION = 'no run-to-run variation; add replicates or vary seeds'
+export const formatCi = (ci) => {
+  if (!ci) return '—'
+  return ci[1] - ci[0] <= 1e-12 ? NO_VARIATION : `[${formatNumber(ci[0])}, ${formatNumber(ci[1])}]`
+}
 export const formatPercent = (value) =>
   value === null || value === undefined ? '—' : `${formatNumber(value * 100, 3)}%`
 

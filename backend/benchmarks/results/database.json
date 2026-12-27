@@ -1,0 +1,192 @@
+{
+  "suite": "database",
+  "date": "2026-12-27T06:39:01+00:00",
+  "git_commit": "1a690124c4dfff2c440576d3b093af0576feccf5",
+  "uncommitted_backend_app_files": [
+    "M backend/app/__init__.py",
+    " M backend/app/engine/checkpoint.py",
+    " M backend/app/lab/__init__.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/security.py",
+    " M backend/app/utils/logger.py",
+    "?? backend/app/health.py",
+    "?? backend/app/lifecycle.py"
+  ],
+  "load_average_at_start": [
+    3.29,
+    2.7,
+    1.66
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    2.89,
+    2.69,
+    1.71
+  ],
+  "sqlite_version": "3.54.1",
+  "journal_mode": "WAL",
+  "results": [
+    {
+      "agents": 100,
+      "ticks": 48,
+      "runs": 15,
+      "metrics_per_tick": 20,
+      "database_bytes_before_runs": 200704,
+      "database_bytes_after_runs": 774144,
+      "database_bytes_per_run": 38229,
+      "events_jsonl_bytes_per_run": 369668,
+      "events_in_first_run": 3458,
+      "queries": {
+        "run_metrics service call (48 tick rows, final metrics, summary)": {
+          "n": 200,
+          "p50_ms": 0.628,
+          "p95_ms": 1.316,
+          "p99_ms": 1.525,
+          "max_ms": 1.585
+        },
+        "run_ticks SELECT with JSON decoding (48 rows)": {
+          "n": 200,
+          "p50_ms": 0.421,
+          "p95_ms": 0.515,
+          "p99_ms": 0.641,
+          "max_ms": 0.808
+        },
+        "events page, 500 events from the start (JSONL file, not SQLite)": {
+          "n": 200,
+          "p50_ms": 1.928,
+          "p95_ms": 2.107,
+          "p99_ms": 2.219,
+          "max_ms": 2.487
+        },
+        "events page, 500 events from the middle (JSONL file)": {
+          "n": 200,
+          "p50_ms": 1.955,
+          "p95_ms": 2.195,
+          "p99_ms": 2.296,
+          "max_ms": 25.649
+        },
+        "list runs page (15 runs)": {
+          "n": 100,
+          "p50_ms": 1.133,
+          "p95_ms": 1.207,
+          "p99_ms": 1.439,
+          "max_ms": 1.546
+        }
+      }
+    },
+    {
+      "agents": 500,
+      "ticks": 48,
+      "runs": 15,
+      "metrics_per_tick": 20,
+      "database_bytes_before_runs": 413696,
+      "database_bytes_after_runs": 987136,
+      "database_bytes_per_run": 38229,
+      "events_jsonl_bytes_per_run": 1989897,
+      "events_in_first_run": 18686,
+      "queries": {
+        "run_metrics service call (48 tick rows, final metrics, summary)": {
+          "n": 200,
+          "p50_ms": 0.596,
+          "p95_ms": 1.175,
+          "p99_ms": 1.296,
+          "max_ms": 1.491
+        },
+        "run_ticks SELECT with JSON decoding (48 rows)": {
+          "n": 200,
+          "p50_ms": 0.418,
+          "p95_ms": 0.449,
+          "p99_ms": 0.477,
+          "max_ms": 0.518
+        },
+        "events page, 500 events from the start (JSONL file, not SQLite)": {
+          "n": 200,
+          "p50_ms": 1.805,
+          "p95_ms": 1.999,
+          "p99_ms": 2.793,
+          "max_ms": 25.707
+        },
+        "events page, 500 events from the middle (JSONL file)": {
+          "n": 200,
+          "p50_ms": 1.864,
+          "p95_ms": 2.021,
+          "p99_ms": 2.241,
+          "max_ms": 2.398
+        },
+        "list runs page (15 runs)": {
+          "n": 100,
+          "p50_ms": 1.122,
+          "p95_ms": 1.485,
+          "p99_ms": 1.959,
+          "max_ms": 2.08
+        }
+      }
+    },
+    {
+      "agents": 1000,
+      "ticks": 48,
+      "runs": 15,
+      "metrics_per_tick": 20,
+      "database_bytes_before_runs": 679936,
+      "database_bytes_after_runs": 1253376,
+      "database_bytes_per_run": 38229,
+      "events_jsonl_bytes_per_run": 3934135,
+      "events_in_first_run": 35693,
+      "queries": {
+        "run_metrics service call (48 tick rows, final metrics, summary)": {
+          "n": 200,
+          "p50_ms": 0.629,
+          "p95_ms": 1.282,
+          "p99_ms": 1.627,
+          "max_ms": 1.723
+        },
+        "run_ticks SELECT with JSON decoding (48 rows)": {
+          "n": 200,
+          "p50_ms": 0.448,
+          "p95_ms": 0.832,
+          "p99_ms": 0.857,
+          "max_ms": 0.867
+        },
+        "events page, 500 events from the start (JSONL file, not SQLite)": {
+          "n": 200,
+          "p50_ms": 2.115,
+          "p95_ms": 3.68,
+          "p99_ms": 4.061,
+          "max_ms": 39.111
+        },
+        "events page, 500 events from the middle (JSONL file)": {
+          "n": 200,
+          "p50_ms": 1.977,
+          "p95_ms": 3.361,
+          "p99_ms": 3.565,
+          "max_ms": 3.633
+        },
+        "list runs page (15 runs)": {
+          "n": 100,
+          "p50_ms": 1.494,
+          "p95_ms": 2.541,
+          "p99_ms": 3.154,
+          "max_ms": 3.824
+        }
+      }
+    }
+  ],
+  "synthetic_50_metrics": {
+    "rows": "48 ticks x 50 metrics, table holding 100 runs",
+    "query_with_json_decoding": {
+      "n": 500,
+      "p50_ms": 1.085,
+      "p95_ms": 1.932,
+      "p99_ms": 2.139,
+      "max_ms": 2.321
+    }
+  }
+}

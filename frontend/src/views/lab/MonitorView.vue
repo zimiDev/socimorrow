@@ -7,8 +7,9 @@
         <label>{{ $t('lab.run.replicates') }}<input v-model.number="form.replicates" type="number" min="1" :max="limits?.max_replicates" required /></label>
         <label>{{ $t('lab.run.ticks') }}<input v-model.number="form.ticks" type="number" min="1" :max="limits?.max_ticks" required /></label>
         <label>{{ $t('lab.fields.seed') }}<input v-model.number="form.seed" type="number" min="0" required /></label>
-        <label>{{ $t('lab.run.policy') }}<select v-model="form.policy"><option value="rule">{{ $t('lab.run.rule') }}</option><option value="llm">{{ $t('lab.run.llm') }}</option></select></label>
+        <label>{{ $t('lab.run.policy') }}<select v-model="form.policy"><option value="rule">{{ $t('lab.run.rule') }}</option><option value="llm" :disabled="offline">{{ $t('lab.run.llm') }}</option></select></label>
       </fieldset>
+      <p v-if="offline" class="fine">{{ $t('lab.run.llmOffline') }}</p>
       <p v-if="changesDesign" class="fine">{{ $t('lab.run.staleWarning') }}</p>
       <p v-if="starting.error.value" class="error" role="alert">{{ starting.error.value }}</p>
       <button type="submit" class="btn" :disabled="starting.busy.value || ctx.readOnly.value">{{ $t('lab.run.startButton') }}</button>
@@ -76,6 +77,10 @@ const changesDesign = computed(() => {
   const x = ctx.experiment.value
   return x.counts.runs > 0 && (form.ticks !== x.config.ticks || form.seed !== x.base_seed)
 })
+
+// If this cannot be read the server still refuses model runs without a provider
+const offline = ref(false)
+lab.providers().then((p) => { offline.value = p.active === 'offline' }).catch(() => {})
 
 const scenarios = shallowRef([])
 const limits = shallowRef(null)

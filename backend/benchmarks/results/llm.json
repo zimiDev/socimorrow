@@ -1,0 +1,395 @@
+{
+  "suite": "llm",
+  "date": "2026-12-27T06:41:50+00:00",
+  "git_commit": "1a690124c4dfff2c440576d3b093af0576feccf5",
+  "uncommitted_backend_app_files": [
+    "M backend/app/__init__.py",
+    " M backend/app/engine/checkpoint.py",
+    " M backend/app/lab/__init__.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/security.py",
+    " M backend/app/utils/logger.py",
+    "?? backend/app/health.py",
+    "?? backend/app/lifecycle.py"
+  ],
+  "load_average_at_start": [
+    2.77,
+    2.78,
+    1.87
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    2.57,
+    2.74,
+    1.87
+  ],
+  "note": "LLM outputs are nondeterministic; one small sample, not a latency or quality benchmark.",
+  "status": "OK",
+  "provider": "openai (OpenAI-compatible)",
+  "model": "gemini-2.5-flash",
+  "base_url_host": "generativelanguage.googleapis.com",
+  "shape": {
+    "agents": 12,
+    "ticks": 4,
+    "scenarios": 1,
+    "replicates": 2,
+    "run_concurrency": 2,
+    "provider_concurrency": 2
+  },
+  "budget": {
+    "max_llm_calls": 80,
+    "max_tokens": 60000
+  },
+  "provider_requests": 30,
+  "provider_requests_ok": 17,
+  "errors_by_type": {
+    "ProviderError": 1,
+    "RateLimited": 12
+  },
+  "http_statuses": {
+    "200": 17,
+    "503": 1,
+    "429": 12
+  },
+  "requests_in_run_usage": 30,
+  "prompt_tokens": 4685,
+  "completion_tokens": 1003,
+  "total_tokens_reported_by_api": 5688,
+  "latency_successful_requests": {
+    "n": 17,
+    "p50_ms": 1072.367,
+    "p95_ms": 3472.756,
+    "p99_ms": 3472.756,
+    "max_ms": 3472.756
+  },
+  "cost": null,
+  "cost_note": "no price configured for this model; cost not computed",
+  "responses": [
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 46,
+      "total_tokens": 238,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 73,
+      "total_tokens": 265,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 68,
+      "total_tokens": 260,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 72,
+      "total_tokens": 264,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 57,
+      "total_tokens": 249,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 331,
+      "completion_tokens": 54,
+      "total_tokens": 385,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 503,
+      "error_status": "UNAVAILABLE"
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 288,
+      "completion_tokens": 52,
+      "total_tokens": 340,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 63,
+      "total_tokens": 255,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 322,
+      "completion_tokens": 51,
+      "total_tokens": 373,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 289,
+      "completion_tokens": 73,
+      "total_tokens": 362,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 289,
+      "completion_tokens": 58,
+      "total_tokens": 347,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 270,
+      "completion_tokens": 49,
+      "total_tokens": 319,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 192,
+      "completion_tokens": 70,
+      "total_tokens": 262,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 412,
+      "completion_tokens": 48,
+      "total_tokens": 460,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 413,
+      "completion_tokens": 51,
+      "total_tokens": 464,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 442,
+      "completion_tokens": 59,
+      "total_tokens": 501,
+      "finish_reason": "stop",
+      "empty_content": false
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 429,
+      "error_status": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "status": 200,
+      "prompt_tokens": 285,
+      "completion_tokens": 59,
+      "total_tokens": 344,
+      "finish_reason": "stop",
+      "empty_content": false
+    }
+  ],
+  "llm": {
+    "agent_policy": "llm",
+    "wall_s": 11.07,
+    "runs": [
+      {
+        "replicate": 0,
+        "seed": 0,
+        "status": "completed",
+        "error": null,
+        "fallbacks": {
+          "RateLimited": 4
+        },
+        "usage": {
+          "calls": 23,
+          "errors": 13,
+          "prompt_tokens": 2804,
+          "completion_tokens": 553,
+          "cost": null,
+          "known_cost": 0,
+          "unpriced_calls": 10,
+          "latency_p50_s": 0.26606338000055985,
+          "latency_p95_s": 2.8150106169996434
+        },
+        "totals": {
+          "posts": 4,
+          "replies": 4,
+          "endorsements": 3,
+          "reach": 68,
+          "llm_calls": 14,
+          "llm_tokens": 3357,
+          "llm_cost": 0.0,
+          "llm_latency": 13.98468793399661
+        },
+        "final_mean_opinion": 0.027201927671393667
+      },
+      {
+        "replicate": 1,
+        "seed": 1,
+        "status": "completed",
+        "error": null,
+        "fallbacks": {},
+        "usage": {
+          "calls": 7,
+          "errors": 0,
+          "prompt_tokens": 1881,
+          "completion_tokens": 450,
+          "cost": null,
+          "known_cost": 0,
+          "unpriced_calls": 7,
+          "latency_p50_s": 0.9433638359987526,
+          "latency_p95_s": 3.4727555270001176
+        },
+        "totals": {
+          "posts": 4,
+          "replies": 3,
+          "endorsements": 0,
+          "reach": 58,
+          "llm_calls": 7,
+          "llm_tokens": 2331,
+          "llm_cost": 0.0,
+          "llm_latency": 12.64120332499806
+        },
+        "final_mean_opinion": 0.011389373412740378
+      }
+    ]
+  },
+  "rule": {
+    "agent_policy": "rule",
+    "wall_s": 0.026,
+    "runs": [
+      {
+        "replicate": 0,
+        "seed": 0,
+        "status": "completed",
+        "error": null,
+        "fallbacks": {},
+        "usage": {
+          "calls": 0,
+          "errors": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "known_cost": 0,
+          "unpriced_calls": 0,
+          "latency_p50_s": null,
+          "latency_p95_s": null
+        },
+        "totals": {
+          "posts": 0,
+          "replies": 0,
+          "endorsements": 0,
+          "reach": 0,
+          "llm_calls": 0,
+          "llm_tokens": 0,
+          "llm_cost": 0.0,
+          "llm_latency": 0.0
+        },
+        "final_mean_opinion": 0.017489524127507445
+      },
+      {
+        "replicate": 1,
+        "seed": 1,
+        "status": "completed",
+        "error": null,
+        "fallbacks": {},
+        "usage": {
+          "calls": 0,
+          "errors": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "known_cost": 0,
+          "unpriced_calls": 0,
+          "latency_p50_s": null,
+          "latency_p95_s": null
+        },
+        "totals": {
+          "posts": 0,
+          "replies": 0,
+          "endorsements": 0,
+          "reach": 0,
+          "llm_calls": 0,
+          "llm_tokens": 0,
+          "llm_cost": 0.0,
+          "llm_latency": 0.0
+        },
+        "final_mean_opinion": 0.017489524127507445
+      }
+    ]
+  }
+}

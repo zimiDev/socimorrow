@@ -16,17 +16,18 @@
       </div>
       <div class="table-scroll" tabindex="0" role="region" :aria-label="$t('lab.compare.sideBySide')">
         <table>
-          <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th>{{ $t('lab.compare.n') }}</th><th>{{ $t('lab.compare.mean') }}</th><th>{{ $t('lab.compare.sd') }}</th><th>95% CI</th><th>{{ $t('lab.compare.difference') }}</th><th>{{ $t('lab.compare.differenceCi') }}</th><th>Hedges' g</th><th>{{ $t('lab.fields.evidence') }}</th></tr></thead>
+          <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th>{{ $t('lab.compare.n') }}</th><th>{{ $t('lab.compare.mean') }}</th><th>{{ $t('lab.compare.sd') }}</th><th>95% CI <KindTag kind="estimate" /></th><th>{{ $t('lab.compare.differenceCi') }} <KindTag kind="estimate" /></th><th>{{ $t('lab.compare.difference') }}</th><th>Hedges' g</th><th>{{ $t('lab.fields.evidence') }}</th></tr></thead>
           <tbody>
             <tr v-for="s in load.data.value.scenarios" :key="s.scenario_id">
               <th>{{ s.name }} <span v-if="s.baseline" class="badge">{{ $t('lab.scenarios.baseline') }}</span></th>
               <td>{{ s.metrics[metric].n }}</td><td>{{ formatNumber(s.metrics[metric].mean) }}</td><td>{{ formatNumber(s.metrics[metric].sd) }}</td><td>{{ formatCi(s.metrics[metric].ci95) }}</td>
-              <td>{{ formatNumber(s.effects_vs_baseline?.[metric].difference) }}</td><td>{{ formatCi(s.effects_vs_baseline?.[metric].ci95) }}</td><td>{{ formatNumber(s.effects_vs_baseline?.[metric].hedges_g) }}</td>
+              <td>{{ formatCi(s.effects_vs_baseline?.[metric].ci95) }}</td><td>{{ formatNumber(s.effects_vs_baseline?.[metric].difference) }}</td><td>{{ formatNumber(s.effects_vs_baseline?.[metric].hedges_g) }}</td>
               <td class="wrap"><Evidence :ids="s.metrics[metric].evidence" /></td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="fine">{{ $t('lab.compare.gNote') }}</p>
     </section>
 
     <section class="panel" aria-labelledby="h-all">
@@ -36,7 +37,7 @@
           <thead><tr><th>{{ $t('lab.fields.metric') }}</th><th v-for="s in load.data.value.scenarios" :key="s.scenario_id">{{ s.name }}</th></tr></thead>
           <tbody>
             <tr v-for="(m, key) in load.data.value.scenarios[0].metrics" :key="key">
-              <th><code>{{ key }}</code> <KindTag :kind="m.kind" /></th>
+              <th><code>{{ key }}</code> <span class="fine">{{ $t('lab.compare.mean') }}</span> <KindTag :kind="m.kind" /> <span class="fine">95% CI</span> <KindTag kind="estimate" /></th>
               <td v-for="s in load.data.value.scenarios" :key="s.scenario_id">{{ formatNumber(s.metrics[key].mean) }} <span class="fine">{{ formatCi(s.metrics[key].ci95) }}</span></td>
             </tr>
           </tbody>

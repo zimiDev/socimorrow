@@ -37,8 +37,10 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 ## Providers
 
-* Adapters were tested against mock transports only; **none has been run against a real OpenAI,
-  Anthropic, Gemini or Ollama server.**
+* Testing is mostly against mock transports. One small budgeted run sent 30 real requests through
+  the OpenAI-compatible adapter to Gemini's OpenAI-compatible endpoint (17 ok, 12 x 429, 1 x 503;
+  see [benchmarks](benchmarks/results.md)). **The Anthropic, native Gemini and Ollama adapters have
+  not been tested against real servers.**
 * Text messages only: no tool use, vision or streaming. Some capability values are static and
   unverified.
 * Token and cost budgets can be overshot by calls in flight; token limits cannot be enforced if a

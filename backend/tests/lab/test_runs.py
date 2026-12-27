@@ -5,6 +5,8 @@ import time
 
 import pytest
 
+from app.providers import build_provider
+
 from app import lab
 from app.api.lab import settings_from
 from app.config import Config
@@ -144,15 +146,50 @@ def test_wall_time_budget_cancels_a_run(api, service):
     assert run["status"] == "cancelled" and "events" in run["error"]
 
 
+def _stand_in(config=None, **runtime):
+    """A "configured" provider without a network: the offline one under another name."""
+    provider = build_provider({"provider": "offline"}, env={}, **runtime)
+    provider.name = "stand-in"
+    return provider
+
+
+def test_llm_runs_are_refused_while_the_provider_is_offline(api, service):
+    exp, _ = small_experiment(api, size=20, ticks=4)
+    message = api.post(f"/experiments/{exp}/runs", {"agent_policy": "llm"}, expect=409)
+    assert "offline provider only produces placeholders" in message
+    assert api.get(f"/experiments/{exp}/runs")["total"] == 0
+    # A group with its own llm policy is the same request by another route
+    api.post(f"/experiments/{exp}/populations",
+             {"spec": {"size": 10, "groups": [{"name": "a", "policy": "llm"}]}})
+    api.post(f"/experiments/{exp}/runs", expect=409)
+
+
+def test_queued_llm_run_fails_if_the_provider_became_offline(api, service):
+    exp, _ = small_experiment(api, size=20, ticks=4)
+    # Accepted with a configured provider, executed with the offline one
+    calls = []
+
+    def changing(config=None, **runtime):
+        calls.append(1)
+        factory = _stand_in if len(calls) == 1 else build_provider
+        return factory(config, **runtime)
+
+    service.runs.provider_factory = changing
+    start(api, exp, agent_policy="llm")
+    run = wait_runs(api, exp)[0]
+    assert run["status"] == "failed" and "placeholders" in run["error"]
+
+
 @pytest.mark.parametrize("limit", [3, 0])
-def test_llm_policy_falls_back_when_the_budget_is_spent(api, limit):
+def test_llm_policy_falls_back_when_the_budget_is_spent(api, service, limit):
+    service.runs.provider_factory = _stand_in
     exp, _ = small_experiment(api, size=30, ticks=6, budget={"max_llm_calls": limit})
     start(api, exp, agent_policy="llm")
     run = wait_runs(api, exp)[0]
     assert run["status"] == "completed", run["error"]
     detail = api.get(f"/runs/{run['id']}")
     assert detail["manifest"]["uses_llm"] and not detail["manifest"]["deterministic"]
-    assert detail["manifest"]["provider"] == "offline"
+    assert detail["manifest"]["provider"] == "stand-in"
     assert detail["summary"]["totals"]["llm_calls"] == limit
     assert detail["usage"]["totals"]["calls"] == limit
     assert detail["usage"]["fallbacks"]["budget"] > 0

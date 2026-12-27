@@ -1,7 +1,7 @@
 <template>
   <figure class="chart">
     <figcaption>{{ title }} <KindTag :kind="kind" /></figcaption>
-    <p class="fine">{{ dots ? $t('lab.chart.dots') : $t('lab.chart.interval') }}</p>
+    <p class="fine">{{ dots ? $t('lab.chart.dots') : $t('lab.chart.interval') }} <template v-if="kind !== 'estimate'">95% CI <KindTag kind="estimate" /></template></p>
     <div ref="box" class="plot">
       <div v-for="row in rows" :key="row.id" class="interval-row">
         <span class="interval-name"><i :style="{ background: row.color }"></i>{{ row.name }}</span>

@@ -1,0 +1,137 @@
+{
+  "suite": "api",
+  "date": "2026-12-27T06:40:10+00:00",
+  "git_commit": "1a690124c4dfff2c440576d3b093af0576feccf5",
+  "uncommitted_backend_app_files": [
+    "M backend/app/__init__.py",
+    " M backend/app/engine/checkpoint.py",
+    " M backend/app/lab/__init__.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/security.py",
+    " M backend/app/utils/logger.py",
+    "?? backend/app/health.py",
+    "?? backend/app/lifecycle.py"
+  ],
+  "load_average_at_start": [
+    2.88,
+    2.7,
+    1.74
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    3.19,
+    2.85,
+    1.86
+  ],
+  "server": "create_app() served by waitress (8 threads) on loopback",
+  "client": "one sequential http.client, keep-alive",
+  "results": [
+    {
+      "endpoint": "/health",
+      "method": "GET",
+      "response_bytes": 47,
+      "note": "",
+      "n": 200,
+      "p50_ms": 0.834,
+      "p95_ms": 2.665,
+      "p99_ms": 3.914,
+      "max_ms": 5.436
+    },
+    {
+      "endpoint": "/api/lab/meta",
+      "method": "GET",
+      "response_bytes": 1188,
+      "note": "",
+      "n": 200,
+      "p50_ms": 0.986,
+      "p95_ms": 1.428,
+      "p99_ms": 1.951,
+      "max_ms": 2.793
+    },
+    {
+      "endpoint": "list experiments",
+      "method": "GET",
+      "response_bytes": 26574,
+      "note": "50 experiments",
+      "n": 200,
+      "p50_ms": 3.08,
+      "p95_ms": 4.568,
+      "p99_ms": 4.999,
+      "max_ms": 5.927
+    },
+    {
+      "endpoint": "population preview",
+      "method": "POST",
+      "response_bytes": 5775,
+      "note": "1000 agents",
+      "n": 100,
+      "p50_ms": 64.221,
+      "p95_ms": 98.779,
+      "p99_ms": 127.064,
+      "max_ms": 142.201
+    },
+    {
+      "endpoint": "compare",
+      "method": "GET",
+      "response_bytes": 118227,
+      "note": "3 scenarios x 5 replicates, 500 agents, 48 ticks",
+      "n": 50,
+      "p50_ms": 468.057,
+      "p95_ms": 547.583,
+      "p99_ms": 576.874,
+      "max_ms": 576.874
+    },
+    {
+      "endpoint": "export zip",
+      "method": "GET",
+      "response_bytes": 137742,
+      "note": "3 scenarios x 5 replicates, 500 agents, 48 ticks; no tournaments or reports stored yet",
+      "n": 20,
+      "p50_ms": 73.611,
+      "p95_ms": 115.592,
+      "p99_ms": 118.747,
+      "max_ms": 118.747
+    },
+    {
+      "endpoint": "report generation",
+      "method": "POST",
+      "response_bytes": 32200,
+      "note": "3 scenarios x 5 replicates, 500 agents, 48 ticks; 1 stored tournament; no LLM narrative",
+      "n": 30,
+      "p50_ms": 460.062,
+      "p95_ms": 543.137,
+      "p99_ms": 592.08,
+      "max_ms": 592.08
+    },
+    {
+      "endpoint": "tournament",
+      "method": "POST",
+      "response_bytes": 4854,
+      "note": "3 scenarios x 5 replicates, 500 agents, 48 ticks; 3 strategies, 1000 bootstrap iterations",
+      "n": 30,
+      "p50_ms": 35.692,
+      "p95_ms": 60.632,
+      "p99_ms": 63.417,
+      "max_ms": 63.417
+    },
+    {
+      "endpoint": "create experiment",
+      "method": "POST",
+      "response_bytes": 627,
+      "note": "no template; database grows from 50 to 250 experiments",
+      "n": 200,
+      "p50_ms": 1.537,
+      "p95_ms": 2.983,
+      "p99_ms": 3.135,
+      "max_ms": 3.297
+    }
+  ]
+}

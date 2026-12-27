@@ -11,9 +11,11 @@
     <main id="lab-main" class="lab-main">
       <router-view :key="$route.params.id || $route.name" />
     </main>
+    <footer class="lab-footer"><SourceLink /></footer>
   </div>
 </template>
 
 <script setup>
 import '../../styles/lab.css'
+import SourceLink from '../../components/SourceLink.vue'
 </script>

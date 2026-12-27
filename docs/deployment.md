@@ -78,6 +78,12 @@ so the rate limits (`RATE_LIMIT_EXPENSIVE`, `RATE_LIMIT_AUTH`) apply to them tog
 repeated wrong passwords from anyone delay your next login attempt. Add rate limiting
 or an IP allowlist at the proxy if it is reachable from the internet.
 
+## Source offer (AGPL section 13)
+
+Users who reach a modified version over a network must be offered its corresponding
+source. Every page has a "Source code" link; set `SOCIMORROW_SOURCE_URL` (http or https)
+to the source of what you deployed, ideally the exact tag or commit.
+
 ## Health, logs and shutdown
 
 | Endpoint | Meaning |

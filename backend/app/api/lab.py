@@ -146,6 +146,7 @@ def csv_response(rows: list, name: str) -> Response:
 def meta():
     s = settings_from(current_app.config)
     return {"engine_version": ENGINE_VERSION, "schema_version": models.SCHEMA_VERSION,
+            "source_url": current_app.config["SOURCE_URL"],
             "limits": {k: getattr(s, k) for k in (
                 "max_agents", "max_ticks", "max_replicates", "max_scenarios",
                 "max_concurrent_runs", "max_queued_runs")},

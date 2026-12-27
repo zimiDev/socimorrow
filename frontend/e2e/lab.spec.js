@@ -211,3 +211,18 @@ test('dashboard clones and archives through the API', async ({ page }) => {
   await card.getByRole('button', { name: /^Archive/ }).click()
   await expect(page.getByRole('alert')).toContainText('active runs')
 })
+
+test('language-model agents cannot be chosen while the provider is offline', async ({ page }) => {
+  await mockLab(page)
+  await page.goto(`/experiments/${EXP}/run`)
+  await expect(page.getByText('the offline provider only produces placeholders')).toBeVisible()
+  await expect(page.getByLabel('Agent policy').locator('option[value="llm"]')).toBeDisabled()
+})
+
+test('lab and legacy pages link to the source code', async ({ page }) => {
+  await mockLab(page, { 'GET /meta': { ...lf.meta, source_url: 'https://example.org/fork' } })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Source code (AGPL-3.0)' })).toHaveAttribute('href', 'https://example.org/fork')
+  await page.goto('/legacy')
+  await expect(page.getByRole('link', { name: 'Source code (AGPL-3.0)' })).toBeVisible()
+})
