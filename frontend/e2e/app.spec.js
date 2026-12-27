@@ -4,7 +4,8 @@ import { mockApi, collectErrors } from './mock.js'
 test('home renders and the upload zone works from the keyboard', async ({ page }) => {
   await mockApi(page)
   const errors = collectErrors(page)
-  await page.goto('/')
+  await page.goto('/legacy')
+  await expect(page.getByRole('note')).toContainText('Legacy document pipeline (optional)')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   const zone = page.getByRole('button', { name: /Upload documents/ })
   for (const key of ['Enter', 'Space']) {
@@ -28,7 +29,7 @@ test('home renders and the upload zone works from the keyboard', async ({ page }
 
 test('history card opens a dialog by keyboard and Escape returns focus', async ({ page }) => {
   await mockApi(page, { overrides: { 'GET /api/simulation/history': [{ simulation_id: 'sim_e2e', project_id: 'proj_e2e', simulation_requirement: 'Predict the reaction', files: [], created_at: '2026-01-01T10:00:00' }] } })
-  await page.goto('/')
+  await page.goto('/legacy')
   const card = page.locator('.project-card')
   await card.focus()
   await page.keyboard.press('Enter')
@@ -43,18 +44,18 @@ test('history card opens a dialog by keyboard and Escape returns focus', async (
 test('full workflow with a mocked API has no console errors', async ({ page }) => {
   const calls = await mockApi(page)
   const errors = collectErrors(page)
-  await page.goto('/process/proj_e2e')
+  await page.goto('/legacy/process/proj_e2e')
   await expect(page.locator('.graph-svg circle')).toHaveCount(3)
   await page.getByRole('button', { name: /Enter environment setup/i }).click()
-  await expect(page).toHaveURL(/\/simulation\/sim_e2e$/)
+  await expect(page).toHaveURL(/\/legacy\/simulation\/sim_e2e$/)
   await page.locator('.action-btn.primary').last().click()
-  await expect(page).toHaveURL(/\/simulation\/sim_e2e\/start/)
+  await expect(page).toHaveURL(/\/legacy\/simulation\/sim_e2e\/start/)
   await expect(page.getByText('Fares are too high')).toBeVisible()
   await page.getByRole('button', { name: /report/i }).click()
-  await expect(page).toHaveURL(/\/report\/report_e2e$/)
+  await expect(page).toHaveURL(/\/legacy\/report\/report_e2e$/)
   await expect(page.getByText('to the fare rise')).toBeVisible()
   await page.locator('.next-step-btn').click()
-  await expect(page).toHaveURL(/\/interaction\/report_e2e$/)
+  await expect(page).toHaveURL(/\/legacy\/interaction\/report_e2e$/)
   await expect(page.getByText('1 agents', { exact: false }).first()).toBeVisible()
   await page.getByRole('textbox', { name: 'Chat message' }).fill('What happens next?')
   await page.getByRole('button', { name: 'Send message' }).click()
@@ -67,7 +68,7 @@ test('full workflow with a mocked API has no console errors', async ({ page }) =
 
 test('interaction page loads each resource once per consumer', async ({ page }) => {
   const calls = await mockApi(page)
-  await page.goto('/interaction/report_e2e')
+  await page.goto('/legacy/interaction/report_e2e')
   await expect(page.getByText('to the fare rise')).toBeVisible()
   await page.waitForTimeout(1000)
   const count = key => calls.filter(c => c.key === key).length
@@ -78,10 +79,10 @@ test('interaction page loads each resource once per consumer', async ({ page }) 
 test('report and chat content cannot inject scripts', async ({ page }) => {
   const payload = '<img src=x onerror="window.__pwned=1">'
   await mockApi(page, { section: `Section ${payload}`, chat: `Answer ${payload}` })
-  for (const path of ['/report/report_e2e', '/interaction/report_e2e']) {
+  for (const path of ['/legacy/report/report_e2e', '/legacy/interaction/report_e2e']) {
     await page.goto(path)
     await expect(page.getByText('Section <img')).toBeVisible()
-    if (path.startsWith('/interaction')) {
+    if (path.startsWith('/legacy/interaction')) {
       await page.getByRole('textbox', { name: 'Chat message' }).fill(payload)
       await page.getByRole('button', { name: 'Send message' }).click()
       await expect(page.getByText('Answer <img')).toBeVisible()
@@ -93,7 +94,7 @@ test('report and chat content cannot inject scripts', async ({ page }) => {
 })
 
 test.describe('API down', () => {
-  for (const path of ['/', '/process/proj_e2e', '/simulation/sim_e2e', '/simulation/sim_e2e/start', '/report/report_e2e', '/interaction/report_e2e']) {
+  for (const path of ['/legacy', '/legacy/process/proj_e2e', '/legacy/simulation/sim_e2e', '/legacy/simulation/sim_e2e/start', '/legacy/report/report_e2e', '/legacy/interaction/report_e2e']) {
     test(`${path} shows an error with a retry button`, async ({ page }) => {
       await page.route(url => url.pathname.startsWith('/api/'), route => route.abort('connectionrefused'))
       await page.goto(path)
@@ -106,7 +107,7 @@ test.describe('API down', () => {
   test('retry recovers once the API is back', async ({ page }) => {
     let down = true
     await mockApi(page, { overrides: { 'GET /api/graph/project/proj_e2e': () => down ? { status: 500, body: { success: false, error: 'boom' } } : { status: 200, body: { success: true, data: { project_id: 'proj_e2e', status: 'graph_completed', graph_id: 'graph_e2e' } } } } })
-    await page.goto('/process/proj_e2e')
+    await page.goto('/legacy/process/proj_e2e')
     await expect(page.getByRole('alert')).toContainText('boom')
     down = false
     await page.getByRole('button', { name: 'Retry' }).click()
@@ -121,7 +122,7 @@ test.describe('API down', () => {
         'GET /api/report/report_e2e/agent-log': { logs: [], total_lines: 0, from_line: 0 }
       }
     })
-    await page.goto('/report/report_e2e')
+    await page.goto('/legacy/report/report_e2e')
     await expect(page.getByRole('alert')).toContainText('Interrupted by a restart')
     const polls = () => calls.filter(c => c.key.endsWith('/agent-log')).length
     const before = polls()
@@ -131,16 +132,16 @@ test.describe('API down', () => {
 
   test('a refresh before the upload finished links back home', async ({ page }) => {
     await mockApi(page)
-    await page.goto('/process/new')
+    await page.goto('/legacy/process/new')
     await expect(page.getByRole('alert')).toContainText('add them again')
     await page.getByRole('alert').getByRole('link', { name: 'Back to home' }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/legacy$/)
   })
 })
 
 test('refreshing step 3 never force-restarts the simulation', async ({ page }) => {
   const calls = await mockApi(page, { overrides: { 'GET /api/simulation/sim_e2e/run-status': { simulation_id: 'sim_e2e', runner_status: 'completed' } } })
-  await page.goto('/simulation/sim_e2e/start')
+  await page.goto('/legacy/simulation/sim_e2e/start')
   await expect(page.getByText('Fares are too high')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Fares are too high')).toBeVisible()
@@ -149,7 +150,7 @@ test('refreshing step 3 never force-restarts the simulation', async ({ page }) =
 
 test.describe('responsive header', () => {
   for (const width of [390, 834, 1440]) {
-    for (const path of ['/process/proj_e2e', '/simulation/sim_e2e', '/simulation/sim_e2e/start', '/report/report_e2e', '/interaction/report_e2e']) {
+    for (const path of ['/legacy/process/proj_e2e', '/legacy/simulation/sim_e2e', '/legacy/simulation/sim_e2e/start', '/legacy/report/report_e2e', '/legacy/interaction/report_e2e']) {
       test(`${path} at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await mockApi(page)
@@ -169,7 +170,7 @@ test.describe('responsive header', () => {
           }
         }
         expect((await page.locator('.brand img').boundingBox()).width).toBeGreaterThan(80)
-        if (path.startsWith('/interaction')) {
+        if (path.startsWith('/legacy/interaction')) {
           await expect(page.locator('.survey-pill')).toBeVisible()
           const pill = await page.locator('.survey-pill').boundingBox()
           expect(pill.x + pill.width).toBeLessThanOrEqual(width)
@@ -202,4 +203,10 @@ test('unknown routes show the 404 page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await page.getByRole('link', { name: 'Back to home' }).last().click()
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('a disabled legacy pipeline is explained', async ({ page }) => {
+  await mockApi(page, { overrides: { 'GET /api/graph/project/proj_e2e': () => ({ status: 503, body: { success: false, error: 'legacy pipeline disabled' } }) } })
+  await page.goto('/legacy/process/proj_e2e')
+  await expect(page.getByRole('alert')).toContainText('It is optional')
 })
