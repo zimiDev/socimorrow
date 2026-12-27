@@ -115,3 +115,10 @@ test('run controls depend on status', () => {
   assert.deepEqual(runActions({ status: 'running', requested: 'pause' }), ['cancel'])
   assert.deepEqual(runActions({ status: 'completed' }), [])
 })
+
+test('a zero-width interval is not shown as certainty', async () => {
+  const { formatCi, NO_VARIATION } = await import('../src/utils/labData.js')
+  assert.equal(formatCi([0.5, 0.5]), NO_VARIATION)
+  assert.equal(formatCi([0.4, 0.6]), '[0.4, 0.6]')
+  assert.equal(formatCi(null), '—')
+})

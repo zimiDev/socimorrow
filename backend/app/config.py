@@ -35,6 +35,11 @@ class Config:
 
     # Optional MiroFish-derived pipeline (needs the "legacy" extra; docs/legacy.md)
     ENABLE_LEGACY = env_flag('SOCIMORROW_ENABLE_LEGACY')
+    # AGPL section 13: where network users get the source. Forks point this at their own.
+    # Only http(s) is accepted: the value becomes a link in the UI.
+    SOURCE_URL = os.environ.get('SOCIMORROW_SOURCE_URL', '').strip()
+    if not SOURCE_URL.startswith(('https://', 'http://')):
+        SOURCE_URL = 'https://github.com/zimiDev/socimorrow'
 
     # LLM settings (OpenAI format; legacy pipeline)
     LLM_API_KEY = os.environ.get('LLM_API_KEY')

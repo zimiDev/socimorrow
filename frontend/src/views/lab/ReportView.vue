@@ -49,7 +49,7 @@
       <h3>{{ $t('lab.report.results') }}</h3>
       <div class="table-scroll" tabindex="0" role="region" :aria-label="$t('lab.report.results')">
         <table>
-          <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th v-for="(m, key) in c.results.table[0].metrics" :key="key">{{ key }} <KindTag :kind="m.kind" /></th><th>{{ $t('lab.fields.evidence') }}</th></tr></thead>
+          <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th v-for="(m, key) in c.results.table[0].metrics" :key="key">{{ key }} <KindTag :kind="m.kind" /> <span class="fine">95% CI</span> <KindTag kind="estimate" /></th><th>{{ $t('lab.fields.evidence') }}</th></tr></thead>
           <tbody><tr v-for="r in c.results.table" :key="r.scenario_id"><th>{{ r.scenario }}</th><td v-for="(m, key) in r.metrics" :key="key">{{ formatNumber(m.mean) }} <span class="fine">{{ formatCi(m.ci95) }}</span></td><td class="wrap"><Evidence :ids="evidenceOf(r)" /></td></tr></tbody>
         </table>
       </div>

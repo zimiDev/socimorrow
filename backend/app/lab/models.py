@@ -128,7 +128,25 @@ def _encodable(value, depth: int = 0) -> bool:
     return True
 
 
+def _oversized(value, schema: dict, label: str, depth: int = 0) -> str | None:
+    """A precise message for the first integer too large for the generic check."""
+    if type(value) is int and abs(value) > 2**63:
+        low, high = schema.get("minimum", -2**63), schema.get("maximum", 2**63)
+        return f"{label}: integer out of range; allowed {low} to {high}"
+    if depth <= 8 and isinstance(value, (dict, list)):
+        items = value.items() if isinstance(value, dict) else enumerate(value)
+        for key, item in items:
+            child = (schema.get("properties", {}).get(key, {}) if isinstance(value, dict)
+                     else schema.get("items", {}))
+            name = f"{label}.{str(key)[:60]}" if isinstance(value, dict) else f"{label}[{key}]"
+            if found := _oversized(item, child, name, depth + 1):
+                return found
+    return None
+
+
 def check(value, schema: dict, label: str = "body"):
+    if message := _oversized(value, schema, label):
+        raise LabError(message)
     if not _finite(value):
         raise LabError(f"{label}: numbers must be finite and structures shallow")
     if not _encodable(value):

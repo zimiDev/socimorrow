@@ -10,7 +10,7 @@ import json
 import re
 
 from ..providers import ProviderError, UsageLedger
-from .analytics import compare
+from .analytics import FLAT, G_CAVEAT, compare
 from .models import OUTCOME_METRICS, SCHEMA_VERSION
 
 DISCLAIMER = ("This is a synthetic simulation with an uncalibrated model of social influence. "
@@ -80,6 +80,7 @@ def _hypotheses(hypotheses: list, comparison: dict) -> list[dict]:
                 "practical_threshold": threshold if h["min_effect"] == 0 else None,
                 "difference": effect["difference"] if effect else None,
                 "ci95": effect["ci95"] if effect else None,
+                "no_variation": effect["no_variation"] if effect else False,
                 "n_pairs": effect["n_pairs"] if effect else 0, "kind": "estimate",
                 "evidence": effect["evidence"] if effect else []})
         out.append({"id": h["id"], "statement": h["statement"], "metric": h["metric"],
@@ -99,7 +100,8 @@ def build(experiment: dict, population: dict, hypotheses: list, scenarios: list,
                "replicates": entry["replicates"], "metrics": {}}
         for name in REPORT_METRICS:
             stats = entry["metrics"][name]
-            row["metrics"][name] = {k: stats[k] for k in ("mean", "sd", "ci95", "n", "kind", "evidence")}
+            row["metrics"][name] = {k: stats[k] for k in ("mean", "sd", "ci95", "n", "kind", "ci_kind", "no_variation",
+                                                       "evidence")}
         results.append(row)
 
     risks = []
@@ -129,6 +131,7 @@ def build(experiment: dict, population: dict, hypotheses: list, scenarios: list,
         "method": {
             "design": "replicated runs of each scenario on one population snapshot with shared seeds",
             "statistics": comparison["method"],
+            "effect_size": G_CAVEAT,
             "hypothesis_rule": "supported / not supported when the paired 95% CI lies wholly on one "
                                "side of the minimum effect, otherwise inconclusive; with no "
                                "minimum effect, support for a difference below a practical threshold "
@@ -207,8 +210,15 @@ def _num(value) -> str:
     return "n/a" if value is None else f"{value:.4g}"
 
 
+NO_VARIATION = "no run-to-run variation; add replicates or vary seeds"
+
+
 def _ci(ci) -> str:
-    return "n/a" if not ci else f"[{ci[0]:.4g}, {ci[1]:.4g}]"
+    if not ci:
+        return "n/a"
+    if ci[1] - ci[0] <= FLAT:
+        return NO_VARIATION
+    return f"[{ci[0]:.4g}, {ci[1]:.4g}]"
 
 
 def _cite(evidence: list) -> str:
@@ -233,8 +243,9 @@ def markdown(content: dict) -> str:
         flag = " (baseline)" if s["baseline"] else ""
         lines.append(f"- {_md(s['name'])}{flag}: {len(s['interventions'])} intervention(s), "
                      f"parameters {_md(json.dumps(s['parameters'], sort_keys=True))}")
-    lines += ["", "## Results", "", "Mean across replicates [95% CI].", "",
-              "| Scenario | " + " | ".join(f"{m} ({OUTCOME_METRICS[m]})" for m in REPORT_METRICS) + " |",
+    lines += ["", "## Results", "",
+              "Mean across replicates [95% CI]. Intervals are estimates.", "",
+              "| Scenario | " + " | ".join(f"{m} (mean: {OUTCOME_METRICS[m]}, 95% CI: estimate)" for m in REPORT_METRICS) + " |",
               "|" + " --- |" * (len(REPORT_METRICS) + 1)]
     for row in content["results"]["table"]:
         cells = [f"{_num(row['metrics'][m]['mean'])} {_ci(row['metrics'][m]['ci95'])}"

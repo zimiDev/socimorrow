@@ -56,7 +56,7 @@
         <h2 id="h-trade">{{ $t('lab.tournament.tradeoffs') }}</h2>
         <div class="table-scroll" tabindex="0" role="region" :aria-label="$t('lab.tournament.means')">
           <table>
-            <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th v-for="o in result.objectives" :key="o.metric">{{ o.metric }} ({{ $t(`lab.direction.${o.direction}`) }})</th></tr></thead>
+            <thead><tr><th>{{ $t('lab.fields.scenario') }}</th><th v-for="o in result.objectives" :key="o.metric">{{ o.metric }} ({{ $t(`lab.direction.${o.direction}`) }}) <span class="fine">95% CI</span> <KindTag kind="estimate" /></th></tr></thead>
             <tbody><tr v-for="s in result.strategies" :key="s.scenario_id"><th>{{ s.name }}</th><td v-for="o in result.objectives" :key="o.metric">{{ formatNumber(s.means[o.metric].mean) }} <span class="fine">{{ formatCi(s.means[o.metric].ci95) }}</span></td></tr></tbody>
           </table>
         </div>

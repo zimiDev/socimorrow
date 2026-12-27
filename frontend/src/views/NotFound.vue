@@ -2,6 +2,7 @@
   <div class="not-found">
     <nav class="navbar">
       <router-link to="/" :aria-label="$t('common.backHome')"><img src="../assets/logo/socimorrow-logo-dark.svg" alt="SociMorrow" class="brand-logo" /></router-link>
+      <SourceLink />
       <LanguageSwitcher />
     </nav>
     <main class="content">
@@ -15,6 +16,7 @@
 
 <script setup>
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import SourceLink from '../components/SourceLink.vue'
 </script>
 
 <style scoped>

@@ -15,3 +15,7 @@ The default Decision Lab uses SociMorrow's own engine (backend/app/engine).
 
 SociMorrow as a whole is licensed under the GNU Affero General Public
 License v3.0. See LICENSE.
+
+AGPL section 13: if you run a modified version that users reach over a network,
+you must offer them its corresponding source. The UI has a "Source code" link;
+point it at your own source with SOCIMORROW_SOURCE_URL.

@@ -1,0 +1,217 @@
+{
+  "suite": "experiment",
+  "date": "2026-12-27T06:33:13+00:00",
+  "git_commit": "09dc2d7ecdebf6bf05772aee76128bf9ee826ab8",
+  "uncommitted_backend_app_files": [
+    "M backend/app/__init__.py",
+    " M backend/app/lab/__init__.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/security.py",
+    " M backend/app/utils/logger.py",
+    "?? backend/app/__pycache__/",
+    "?? backend/app/api/__pycache__/",
+    "?? backend/app/engine/__pycache__/",
+    "?? backend/app/health.py",
+    "?? backend/app/lab/__pycache__/",
+    "?? backend/app/lab/migrations/__pycache__/",
+    "?? backend/app/lifecycle.py",
+    "?? backend/app/models/__pycache__/",
+    "?? backend/app/providers/__pycache__/",
+    "?? backend/app/services/__pycache__/",
+    "?? backend/app/services/analytics/__pycache__/",
+    "?? backend/app/utils/__pycache__/"
+  ],
+  "load_average_at_start": [
+    3.36,
+    1.92,
+    0.99
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    2.46,
+    2.53,
+    1.47
+  ],
+  "policy": "rule",
+  "agents": 500,
+  "ticks": 48,
+  "replicates": 5,
+  "scenarios": 3,
+  "repetitions": 3,
+  "runner_identical_log_hashes_across_concurrency": true,
+  "results": [
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 1,
+      "wall_s": {
+        "median": 6.0616,
+        "min": 5.2572,
+        "max": 6.6089,
+        "n": 3
+      },
+      "speedup_vs_1": 1.0,
+      "runs_per_s": 2.475,
+      "samples": [
+        {
+          "wall_s": 6.061570791000122,
+          "runs": 15
+        },
+        {
+          "wall_s": 6.60887422399901,
+          "runs": 15
+        },
+        {
+          "wall_s": 5.257156155999837,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 2,
+      "wall_s": {
+        "median": 5.7774,
+        "min": 5.7114,
+        "max": 6.2345,
+        "n": 3
+      },
+      "speedup_vs_1": 1.049,
+      "runs_per_s": 2.596,
+      "samples": [
+        {
+          "wall_s": 6.234459920000518,
+          "runs": 15
+        },
+        {
+          "wall_s": 5.711398099996586,
+          "runs": 15
+        },
+        {
+          "wall_s": 5.777442531001725,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "ExperimentRunner",
+      "concurrency": 4,
+      "wall_s": {
+        "median": 7.4094,
+        "min": 6.0787,
+        "max": 7.7985,
+        "n": 3
+      },
+      "speedup_vs_1": 0.818,
+      "runs_per_s": 2.024,
+      "samples": [
+        {
+          "wall_s": 6.078690772999835,
+          "runs": 15
+        },
+        {
+          "wall_s": 7.79851987299844,
+          "runs": 15
+        },
+        {
+          "wall_s": 7.409429152001394,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 1,
+      "wall_s": {
+        "median": 14.7191,
+        "min": 13.8457,
+        "max": 15.6486,
+        "n": 3
+      },
+      "speedup_vs_1": 1.0,
+      "runs_per_s": 1.019,
+      "samples": [
+        {
+          "wall_s": 15.648553773997264,
+          "submit_s": 0.033256020997214364,
+          "runs": 15
+        },
+        {
+          "wall_s": 13.8456715909997,
+          "submit_s": 0.042502083000727,
+          "runs": 15
+        },
+        {
+          "wall_s": 14.719139602999348,
+          "submit_s": 0.037812165999639546,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 2,
+      "wall_s": {
+        "median": 17.273,
+        "min": 16.7858,
+        "max": 17.6122,
+        "n": 3
+      },
+      "speedup_vs_1": 0.852,
+      "runs_per_s": 0.868,
+      "samples": [
+        {
+          "wall_s": 16.785819321998133,
+          "submit_s": 0.11516699599815183,
+          "runs": 15
+        },
+        {
+          "wall_s": 17.273012536999886,
+          "submit_s": 0.07071623500087298,
+          "runs": 15
+        },
+        {
+          "wall_s": 17.612208947997715,
+          "submit_s": 0.07874453299882589,
+          "runs": 15
+        }
+      ]
+    },
+    {
+      "executor": "lab RunManager",
+      "concurrency": 4,
+      "wall_s": {
+        "median": 20.7736,
+        "min": 20.2601,
+        "max": 21.417,
+        "n": 3
+      },
+      "speedup_vs_1": 0.709,
+      "runs_per_s": 0.722,
+      "samples": [
+        {
+          "wall_s": 20.77355055099906,
+          "submit_s": 0.24881752299916116,
+          "runs": 15
+        },
+        {
+          "wall_s": 21.417004504000943,
+          "submit_s": 0.2216715579997981,
+          "runs": 15
+        },
+        {
+          "wall_s": 20.26006973300173,
+          "submit_s": 0.2173141650018806,
+          "runs": 15
+        }
+      ]
+    }
+  ]
+}

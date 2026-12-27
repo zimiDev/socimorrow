@@ -1,0 +1,550 @@
+{
+  "suite": "engine",
+  "date": "2026-12-27T07:34:46+00:00",
+  "git_commit": "bf76ce3178a8a7f3dccbb666b31eef531105e71e",
+  "uncommitted_backend_app_files": [
+    "M backend/app/api/lab.py",
+    " M backend/app/config.py",
+    " M backend/app/lab/analytics.py",
+    " M backend/app/lab/exports.py",
+    " M backend/app/lab/models.py",
+    " M backend/app/lab/report.py",
+    " M backend/app/lab/runs.py",
+    " M backend/app/lab/services.py",
+    " M backend/app/lab/tournament.py"
+  ],
+  "load_average_at_start": [
+    1.76,
+    8.95,
+    8.84
+  ],
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logical_cores": 8,
+    "ram_gib": 14.8,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.12.16"
+  },
+  "load_average_at_end": [
+    4.34,
+    8.52,
+    8.7
+  ],
+  "policy": "rule",
+  "keep_events": false,
+  "population": "default spec, seed 1",
+  "repetitions": 3,
+  "results": [
+    {
+      "agents": 100,
+      "ticks": 48,
+      "wall_s": {
+        "median": 0.081,
+        "min": 0.0779,
+        "max": 0.1111,
+        "n": 3
+      },
+      "events": 3117,
+      "agent_steps": 1582,
+      "identical_log_hash": true,
+      "events_per_s": {
+        "median": 38500.0,
+        "min": 28054.0,
+        "max": 40033.0,
+        "n": 3
+      },
+      "agent_steps_per_s": {
+        "median": 19540.0,
+        "min": 14238.0,
+        "max": 20318.0,
+        "n": 3
+      },
+      "import_s": {
+        "median": 0.158,
+        "min": 0.1502,
+        "max": 0.1615,
+        "n": 3
+      },
+      "population_build_s": {
+        "median": 0.0033,
+        "min": 0.0033,
+        "max": 0.0033,
+        "n": 3
+      },
+      "engine_init_s": {
+        "median": 0.0015,
+        "min": 0.0015,
+        "max": 0.0016,
+        "n": 3
+      },
+      "rss_peak_mib": {
+        "median": 39.8,
+        "min": 39.6,
+        "max": 39.8,
+        "n": 3
+      },
+      "kib_per_agent_built": {
+        "median": 4.28,
+        "min": 4.28,
+        "max": 4.28,
+        "n": 3
+      },
+      "kib_per_agent_peak": {
+        "median": 28.6,
+        "min": 28.4,
+        "max": 28.8,
+        "n": 3
+      },
+      "runs": [
+        {
+          "wall_s": 0.07786148900049739,
+          "import_s": 0.16152888700162293,
+          "population_build_s": 0.0033064070012187585,
+          "engine_init_s": 0.001589024999702815,
+          "events": 3117,
+          "agent_steps": 1582,
+          "log_hash": "5cabf76c55cc5e6563d3c60d5edffa2fa41207b99dc82f9dc91ed9917f4b5920",
+          "rss_interpreter_mib": 16.01171875,
+          "rss_imported_mib": 36.8046875,
+          "rss_population_mib": 37.22265625,
+          "rss_peak_mib": 39.59765625
+        },
+        {
+          "wall_s": 0.11110793599800672,
+          "import_s": 0.15800754399970174,
+          "population_build_s": 0.0032821519998833537,
+          "engine_init_s": 0.001525570001831511,
+          "events": 3117,
+          "agent_steps": 1582,
+          "log_hash": "5cabf76c55cc5e6563d3c60d5edffa2fa41207b99dc82f9dc91ed9917f4b5920",
+          "rss_interpreter_mib": 15.90234375,
+          "rss_imported_mib": 37.0,
+          "rss_population_mib": 37.41796875,
+          "rss_peak_mib": 39.8125
+        },
+        {
+          "wall_s": 0.08096116700107814,
+          "import_s": 0.15017800900022849,
+          "population_build_s": 0.0032836140017025173,
+          "engine_init_s": 0.001519131998065859,
+          "events": 3117,
+          "agent_steps": 1582,
+          "log_hash": "5cabf76c55cc5e6563d3c60d5edffa2fa41207b99dc82f9dc91ed9917f4b5920",
+          "rss_interpreter_mib": 15.953125,
+          "rss_imported_mib": 36.9921875,
+          "rss_population_mib": 37.41015625,
+          "rss_peak_mib": 39.765625
+        }
+      ]
+    },
+    {
+      "agents": 500,
+      "ticks": 48,
+      "wall_s": {
+        "median": 0.3326,
+        "min": 0.3207,
+        "max": 0.3431,
+        "n": 3
+      },
+      "events": 15390,
+      "agent_steps": 7524,
+      "identical_log_hash": true,
+      "events_per_s": {
+        "median": 46268.0,
+        "min": 44856.0,
+        "max": 47995.0,
+        "n": 3
+      },
+      "agent_steps_per_s": {
+        "median": 22620.0,
+        "min": 21930.0,
+        "max": 23464.0,
+        "n": 3
+      },
+      "import_s": {
+        "median": 0.1655,
+        "min": 0.1576,
+        "max": 0.1683,
+        "n": 3
+      },
+      "population_build_s": {
+        "median": 0.0151,
+        "min": 0.0149,
+        "max": 0.0166,
+        "n": 3
+      },
+      "engine_init_s": {
+        "median": 0.0074,
+        "min": 0.0072,
+        "max": 0.0089,
+        "n": 3
+      },
+      "rss_peak_mib": {
+        "median": 42.0,
+        "min": 41.9,
+        "max": 42.1,
+        "n": 3
+      },
+      "kib_per_agent_built": {
+        "median": 4.1,
+        "min": 4.1,
+        "max": 4.24,
+        "n": 3
+      },
+      "kib_per_agent_peak": {
+        "median": 10.54,
+        "min": 10.42,
+        "max": 10.58,
+        "n": 3
+      },
+      "runs": [
+        {
+          "wall_s": 0.32066172100167023,
+          "import_s": 0.16551046099993982,
+          "population_build_s": 0.01656776999880094,
+          "engine_init_s": 0.008885905001079664,
+          "events": 15390,
+          "agent_steps": 7524,
+          "log_hash": "d4a5ba2b4a03e228020e892d80d2ae753ab00b15ee56c557cb361dd218592813",
+          "rss_interpreter_mib": 15.953125,
+          "rss_imported_mib": 36.82421875,
+          "rss_population_mib": 38.828125,
+          "rss_peak_mib": 41.97265625
+        },
+        {
+          "wall_s": 0.3326284700015094,
+          "import_s": 0.15764956400016672,
+          "population_build_s": 0.01489587399919401,
+          "engine_init_s": 0.007363040000200272,
+          "events": 15390,
+          "agent_steps": 7524,
+          "log_hash": "d4a5ba2b4a03e228020e892d80d2ae753ab00b15ee56c557cb361dd218592813",
+          "rss_interpreter_mib": 15.95703125,
+          "rss_imported_mib": 36.9765625,
+          "rss_population_mib": 39.046875,
+          "rss_peak_mib": 42.14453125
+        },
+        {
+          "wall_s": 0.34309882299930905,
+          "import_s": 0.16830504899917287,
+          "population_build_s": 0.015076423002028605,
+          "engine_init_s": 0.007235166998725617,
+          "events": 15390,
+          "agent_steps": 7524,
+          "log_hash": "d4a5ba2b4a03e228020e892d80d2ae753ab00b15ee56c557cb361dd218592813",
+          "rss_interpreter_mib": 15.90625,
+          "rss_imported_mib": 36.84375,
+          "rss_population_mib": 38.84765625,
+          "rss_peak_mib": 41.9296875
+        }
+      ]
+    },
+    {
+      "agents": 1000,
+      "ticks": 48,
+      "wall_s": {
+        "median": 0.7717,
+        "min": 0.7277,
+        "max": 0.8212,
+        "n": 3
+      },
+      "events": 32405,
+      "agent_steps": 15608,
+      "identical_log_hash": true,
+      "events_per_s": {
+        "median": 41992.0,
+        "min": 39461.0,
+        "max": 44530.0,
+        "n": 3
+      },
+      "agent_steps_per_s": {
+        "median": 20226.0,
+        "min": 19006.0,
+        "max": 21448.0,
+        "n": 3
+      },
+      "import_s": {
+        "median": 0.1665,
+        "min": 0.1583,
+        "max": 0.1783,
+        "n": 3
+      },
+      "population_build_s": {
+        "median": 0.0371,
+        "min": 0.0362,
+        "max": 0.0556,
+        "n": 3
+      },
+      "engine_init_s": {
+        "median": 0.0161,
+        "min": 0.0154,
+        "max": 0.0217,
+        "n": 3
+      },
+      "rss_peak_mib": {
+        "median": 44.6,
+        "min": 44.6,
+        "max": 45.0,
+        "n": 3
+      },
+      "kib_per_agent_built": {
+        "median": 3.94,
+        "min": 3.94,
+        "max": 3.94,
+        "n": 3
+      },
+      "kib_per_agent_peak": {
+        "median": 7.95,
+        "min": 7.86,
+        "max": 8.23,
+        "n": 3
+      },
+      "runs": [
+        {
+          "wall_s": 0.7277070970012574,
+          "import_s": 0.15825406799922348,
+          "population_build_s": 0.055646127002546564,
+          "engine_init_s": 0.015415411999128992,
+          "events": 32405,
+          "agent_steps": 15608,
+          "log_hash": "99828df5f51039341f77f2200545ecae4f6572ec2926284251c492b5af7e690f",
+          "rss_interpreter_mib": 15.94921875,
+          "rss_imported_mib": 36.81640625,
+          "rss_population_mib": 40.66796875,
+          "rss_peak_mib": 44.58203125
+        },
+        {
+          "wall_s": 0.8211992369979271,
+          "import_s": 0.17833350500222878,
+          "population_build_s": 0.03623724499993841,
+          "engine_init_s": 0.021740172000136226,
+          "events": 32405,
+          "agent_steps": 15608,
+          "log_hash": "99828df5f51039341f77f2200545ecae4f6572ec2926284251c492b5af7e690f",
+          "rss_interpreter_mib": 15.90234375,
+          "rss_imported_mib": 36.93359375,
+          "rss_population_mib": 40.78515625,
+          "rss_peak_mib": 44.61328125
+        },
+        {
+          "wall_s": 0.7716953419985657,
+          "import_s": 0.16647649200240267,
+          "population_build_s": 0.03711850800027605,
+          "engine_init_s": 0.016135640998982126,
+          "events": 32405,
+          "agent_steps": 15608,
+          "log_hash": "99828df5f51039341f77f2200545ecae4f6572ec2926284251c492b5af7e690f",
+          "rss_interpreter_mib": 16.015625,
+          "rss_imported_mib": 36.96484375,
+          "rss_population_mib": 40.8125,
+          "rss_peak_mib": 45.00390625
+        }
+      ]
+    },
+    {
+      "agents": 5000,
+      "ticks": 48,
+      "wall_s": {
+        "median": 5.1881,
+        "min": 4.7662,
+        "max": 5.2475,
+        "n": 3
+      },
+      "events": 163292,
+      "agent_steps": 79273,
+      "identical_log_hash": true,
+      "events_per_s": {
+        "median": 31474.0,
+        "min": 31118.0,
+        "max": 34260.0,
+        "n": 3
+      },
+      "agent_steps_per_s": {
+        "median": 15280.0,
+        "min": 15107.0,
+        "max": 16632.0,
+        "n": 3
+      },
+      "import_s": {
+        "median": 0.1457,
+        "min": 0.1276,
+        "max": 0.1992,
+        "n": 3
+      },
+      "population_build_s": {
+        "median": 0.2109,
+        "min": 0.2084,
+        "max": 0.2298,
+        "n": 3
+      },
+      "engine_init_s": {
+        "median": 0.1075,
+        "min": 0.0909,
+        "max": 0.1092,
+        "n": 3
+      },
+      "rss_peak_mib": {
+        "median": 67.0,
+        "min": 67.0,
+        "max": 67.4,
+        "n": 3
+      },
+      "kib_per_agent_built": {
+        "median": 3.45,
+        "min": 3.45,
+        "max": 3.45,
+        "n": 3
+      },
+      "kib_per_agent_peak": {
+        "median": 6.18,
+        "min": 6.15,
+        "max": 6.23,
+        "n": 3
+      },
+      "runs": [
+        {
+          "wall_s": 5.188121130999207,
+          "import_s": 0.19922904100167216,
+          "population_build_s": 0.2109368759993231,
+          "engine_init_s": 0.10917986099957488,
+          "events": 163292,
+          "agent_steps": 79273,
+          "log_hash": "e1f2f43e6516e0899d6de41c65286c8ab68bb025d896d1db259e3f5ef3d04e20",
+          "rss_interpreter_mib": 15.9140625,
+          "rss_imported_mib": 36.9453125,
+          "rss_population_mib": 53.78125,
+          "rss_peak_mib": 66.96875
+        },
+        {
+          "wall_s": 5.247455969998555,
+          "import_s": 0.1456828789996507,
+          "population_build_s": 0.22979693999877782,
+          "engine_init_s": 0.1075279960023181,
+          "events": 163292,
+          "agent_steps": 79273,
+          "log_hash": "e1f2f43e6516e0899d6de41c65286c8ab68bb025d896d1db259e3f5ef3d04e20",
+          "rss_interpreter_mib": 15.9140625,
+          "rss_imported_mib": 36.7890625,
+          "rss_population_mib": 53.625,
+          "rss_peak_mib": 66.95703125
+        },
+        {
+          "wall_s": 4.766224830997089,
+          "import_s": 0.12764693099961733,
+          "population_build_s": 0.20838866800113465,
+          "engine_init_s": 0.09091950400033966,
+          "events": 163292,
+          "agent_steps": 79273,
+          "log_hash": "e1f2f43e6516e0899d6de41c65286c8ab68bb025d896d1db259e3f5ef3d04e20",
+          "rss_interpreter_mib": 15.90625,
+          "rss_imported_mib": 37.0078125,
+          "rss_population_mib": 53.84375,
+          "rss_peak_mib": 67.4453125
+        }
+      ]
+    },
+    {
+      "agents": 10000,
+      "ticks": 48,
+      "wall_s": {
+        "median": 9.9531,
+        "min": 9.3388,
+        "max": 10.1323,
+        "n": 3
+      },
+      "events": 327909,
+      "agent_steps": 158880,
+      "identical_log_hash": true,
+      "events_per_s": {
+        "median": 32945.0,
+        "min": 32363.0,
+        "max": 35113.0,
+        "n": 3
+      },
+      "agent_steps_per_s": {
+        "median": 15963.0,
+        "min": 15681.0,
+        "max": 17013.0,
+        "n": 3
+      },
+      "import_s": {
+        "median": 0.1634,
+        "min": 0.1612,
+        "max": 0.1931,
+        "n": 3
+      },
+      "population_build_s": {
+        "median": 0.4211,
+        "min": 0.3794,
+        "max": 0.5435,
+        "n": 3
+      },
+      "engine_init_s": {
+        "median": 0.1941,
+        "min": 0.1929,
+        "max": 0.1963,
+        "n": 3
+      },
+      "rss_peak_mib": {
+        "median": 94.4,
+        "min": 94.4,
+        "max": 94.5,
+        "n": 3
+      },
+      "kib_per_agent_built": {
+        "median": 3.21,
+        "min": 3.21,
+        "max": 3.21,
+        "n": 3
+      },
+      "kib_per_agent_peak": {
+        "median": 5.9,
+        "min": 5.89,
+        "max": 5.9,
+        "n": 3
+      },
+      "runs": [
+        {
+          "wall_s": 10.132273225000972,
+          "import_s": 0.19310587300060433,
+          "population_build_s": 0.5435202110020327,
+          "engine_init_s": 0.1940756349977164,
+          "events": 327909,
+          "agent_steps": 158880,
+          "log_hash": "733a97a9e4207da36addc115b7ac3ba959b487b140102d525352d84a6db69ac6",
+          "rss_interpreter_mib": 15.9140625,
+          "rss_imported_mib": 36.765625,
+          "rss_population_mib": 68.12890625,
+          "rss_peak_mib": 94.41796875
+        },
+        {
+          "wall_s": 9.338773388997652,
+          "import_s": 0.1611670120000781,
+          "population_build_s": 0.4210719170005177,
+          "engine_init_s": 0.1928521970003203,
+          "events": 327909,
+          "agent_steps": 158880,
+          "log_hash": "733a97a9e4207da36addc115b7ac3ba959b487b140102d525352d84a6db69ac6",
+          "rss_interpreter_mib": 15.83984375,
+          "rss_imported_mib": 36.90625,
+          "rss_population_mib": 68.265625,
+          "rss_peak_mib": 94.51171875
+        },
+        {
+          "wall_s": 9.953135477000615,
+          "import_s": 0.16339076800068142,
+          "population_build_s": 0.3793758270003309,
+          "engine_init_s": 0.19629831799829844,
+          "events": 327909,
+          "agent_steps": 158880,
+          "log_hash": "733a97a9e4207da36addc115b7ac3ba959b487b140102d525352d84a6db69ac6",
+          "rss_interpreter_mib": 15.90234375,
+          "rss_imported_mib": 36.82421875,
+          "rss_population_mib": 68.1875,
+          "rss_peak_mib": 94.375
+        }
+      ]
+    }
+  ]
+}

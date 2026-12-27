@@ -57,7 +57,7 @@ CI: on 2026-12-26 the main-branch [CI #27](https://github.com/zimiDev/socimorrow
 - Docker runtime image includes the `locales` files.
 
 ### Known limitations
-Models are uncalibrated; provider adapters were tested against mock transports only; single operator, SQLite only; the final release deployment and public v1.0 demo are not yet verified. The PR has remote CI evidence including Docker smoke tests; check its latest status before release. See `docs/limitations.md`.
+Models are uncalibrated; provider adapters were mostly tested against mock transports (one small budgeted run sent 30 real requests through the OpenAI-compatible adapter to Gemini's OpenAI-compatible endpoint: 17 ok, 12 x 429, 1 x 503, see `docs/benchmarks/results.md`; the Anthropic, native Gemini and Ollama adapters have not been tested against real servers); single operator, SQLite only; the final release deployment and public v1.0 demo are not yet verified. The PR has remote CI evidence including Docker smoke tests; check its latest status before release. See `docs/limitations.md`.
 
 ## [0.1.2] - 2026-12-26
 

@@ -152,7 +152,7 @@ def evaluate(strategies: dict, objectives: list[dict], *, iterations: int = 1000
         table.append({
             "scenario_id": sid, "name": strategies[sid]["name"],
             "means": {m: {**{k: v for k, v in describe([r[j] for r in values[i]]).items()
-                             if k in ("mean", "sd", "ci95", "n")},
+                             if k in ("mean", "sd", "ci95", "n", "ci_kind", "no_variation")},
                           "evidence": evidence(i, j)} for j, m in enumerate(metrics)},
             "normalised": dict(zip(metrics, scaled[i])),
             "weighted_sum": scores[i], "topsis": closeness[i],
@@ -237,7 +237,9 @@ def _counterarguments(ids, strategies, means, values, objectives, order, probabi
         if best != winner and sign * (means[best][j] - means[winner][j]) > EPS:
             gap = describe([a[j] - b[j] for a, b in zip(values[winner], values[best])])
             ci = gap["ci95"]
-            certainty = ("the paired 95% CI excludes zero" if ci and (ci[0] > 0 or ci[1] < 0)
+            certainty = ("there is no run-to-run variation in this difference; add replicates or "
+                         "vary seeds" if gap["no_variation"]
+                         else "the paired 95% CI excludes zero" if ci and (ci[0] > 0 or ci[1] < 0)
                          else "the difference is not clearly distinguishable from zero")
             out.append({"type": "winner_worse_on_objective",
                         "text": f"'{name(winner)}' is worse than '{name(best)}' on "

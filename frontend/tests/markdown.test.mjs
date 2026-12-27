@@ -40,3 +40,11 @@ test('normal markdown still renders', () => {
   assert.match(html, /<code class="inline-code">code<\/code>/)
   assert.equal(renderMarkdown(''), '')
 })
+
+test('long ordered lists render in linear time', () => {
+  const items = '1. a</li><li class="md-oli">\n'.repeat(20000) + '1. ' + '<li '.repeat(20000)
+  const started = performance.now()
+  const html = renderMarkdown(items)
+  assert.ok(performance.now() - started < 2000)
+  assert.equal(html.match(/<li class="md-oli"/g).length, 20001)
+})

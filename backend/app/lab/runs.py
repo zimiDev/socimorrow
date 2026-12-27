@@ -68,6 +68,10 @@ def final_outcomes(summary: dict) -> dict:
     return values
 
 
+OFFLINE_LLM_MESSAGE = ("LLM agents need a configured provider; the offline provider only "
+                       "produces placeholders")
+
+
 class RunManager:
     def __init__(self, store: SQLiteStore, settings: LabSettings, provider_factory=build_provider,
                  on_change=lambda experiment_id: None) -> None:
@@ -282,6 +286,9 @@ class RunManager:
                 provider = self.provider_factory(ledger=ledger, budget=RunBudget(governor))
             except ProviderError as error:
                 self._finish_failed(run_id, f"provider not available: {error}")
+                return
+            if provider.name == "offline":
+                self._finish_failed(run_id, OFFLINE_LLM_MESSAGE)
                 return
             policy = LLMPolicy(provider, governor, RuleBehavior(**plan["config"]["behavior"]))
             policies["llm"] = policy

@@ -28,6 +28,11 @@ of real opinion or behaviour.** The influence and behaviour models are in
 * Effect against the baseline: mean of the within-seed differences with its t interval.
 * Hedges' g: `(mean1 - mean2) / pooled_sd * (1 - 3 / (4(n1+n2) - 9))`, using the independent-groups
   pooled SD. It ignores the pairing; read it with the paired interval. None without spread.
+  Caveat: g is standardised by run-to-run variation of the simulation, not by real-world
+  variation; large g can accompany tiny absolute differences. Read the absolute difference first.
+* Intervals are `estimate` whatever the kind of the values (`ci_kind` in the API). When all
+  replicates are equal the interval has zero width; it is flagged (`no_variation`, shown as "no
+  run-to-run variation; add replicates or vary seeds") because it does not mean certainty.
 * Dynamics: mean and CI per tick. Behaviour clusters are matched across replicates by size rank,
   which is approximate.
 * Intervals reflect seed-to-seed variation only. No correction is made for multiple comparisons.
@@ -95,4 +100,5 @@ post text as strict JSON; reply and endorse targets are picked from the feed, an
 follow the influence model. An invalid reply, provider error or spent call/token/cost budget falls
 back to the rule policy; fallbacks are counted in the run's `usage`. A cost budget with an unpriced
 model permits one call, then falls back. These runs are not reproducible and are marked so.
-The offline provider returns placeholders and is useful only for testing the plumbing.
+The offline provider only produces placeholders, so such runs are refused (409) while it is the
+active provider.

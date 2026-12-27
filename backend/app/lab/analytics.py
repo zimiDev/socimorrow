@@ -77,18 +77,27 @@ def t_quantile(p: float, df: float) -> float:
 
 # ---------------------------------------------------------------- basic statistics
 
+FLAT = 1e-12  # replicates this close together count as equal
+G_CAVEAT = ("Hedges' g is standardised by run-to-run variation of the simulation, not by "
+            "real-world variation; large g can accompany tiny absolute differences. Read the "
+            "absolute difference first.")
+
 def describe(values: list[float]) -> dict:
-    """Mean, sample SD (between-run variability) and a t-based 95% CI (needs n >= 2)."""
+    """Mean, sample SD (between-run variability) and a t-based 95% CI (needs n >= 2).
+    The interval is always an estimate, whatever the kind of the values. ``no_variation``
+    marks equal replicates, whose zero-width interval does not mean certainty."""
     n = len(values)
     if not n:
-        return {"n": 0, "mean": None, "sd": None, "ci95": None, "min": None, "max": None}
+        return {"n": 0, "mean": None, "sd": None, "ci95": None, "min": None, "max": None,
+                "ci_kind": "estimate", "no_variation": False}
     mean = fmean(values)
     sd = stdev(values) if n > 1 else None
     ci = None
     if sd is not None:
         half = t_quantile(0.975, n - 1) * sd / math.sqrt(n)
         ci = [mean - half, mean + half]
-    return {"n": n, "mean": mean, "sd": sd, "ci95": ci, "min": min(values), "max": max(values)}
+    return {"n": n, "mean": mean, "sd": sd, "ci95": ci, "min": min(values), "max": max(values),
+            "ci_kind": "estimate", "no_variation": n > 1 and max(values) - min(values) <= FLAT}
 
 
 def hedges_g(treatment: list[float], baseline: list[float]) -> float | None:
@@ -119,6 +128,7 @@ def paired_effect(runs: dict, baseline_runs: dict, metric: str) -> dict:
     diff = describe([x - y for x, y in zip(a, b)])
     return {"difference": diff["mean"], "ci95": diff["ci95"], "n_pairs": len(seeds),
             "hedges_g": hedges_g(a, b), "kind": "estimate",
+            "ci_kind": "estimate", "no_variation": diff["no_variation"],
             "evidence": [runs[s]["metric_ids"][metric] for s in seeds]
             + [baseline_runs[s]["metric_ids"][metric] for s in seeds]}
 

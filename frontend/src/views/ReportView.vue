@@ -22,6 +22,7 @@
       </div>
 
       <div class="header-right">
+        <SourceLink />
         <LanguageSwitcher />
         <div class="step-divider"></div>
         <div class="workflow-step">
@@ -74,6 +75,7 @@ import { getProject, getGraphData } from '../api/graph'
 import { getSimulation } from '../api/simulation'
 import { getReport } from '../api/report'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import SourceLink from '../components/SourceLink.vue'
 
 const route = useRoute()
 const router = useRouter()

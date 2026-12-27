@@ -131,3 +131,5 @@
   .lab .grid-fields .wide { grid-column: auto; }
   .lab .actions .btn { flex: 1 1 auto; }
 }
+
+.lab-footer { padding: 16px; text-align: center; color: var(--text); }

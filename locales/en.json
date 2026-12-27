@@ -1,5 +1,6 @@
 {
   "common": {
+    "sourceCode": "Source code (AGPL-3.0)",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "loading": "Loading...",
@@ -57,7 +58,7 @@
     "step03Title": "Simulation",
     "step03Desc": "Agents post, comment and argue.",
     "step04Title": "Report",
-    "step04Desc": "An AI analyst writes the prediction report.",
+    "step04Desc": "An AI analyst writes the simulation report.",
     "step05Title": "Chat",
     "step05Desc": "Talk to any agent or the analyst.",
     "realitySeed": "01 / Your document",
@@ -66,18 +67,18 @@
     "orBrowse": "or click to browse files",
     "inputParams": "Input Parameters",
     "simulationPrompt": "02 / Your question",
-    "promptPlaceholder": "Predict how [who] will react to [what] over [time period]…",
+    "promptPlaceholder": "Simulate how [who] might react to [what] over [time period]…",
     "startEngine": "Start simulation",
     "initializing": "Starting...",
     "tryExample": "Try an example",
     "uploadGuide": "Upload a document that describes a situation: a news article, report, policy draft or story. The people and organizations in it become the simulated agents.",
-    "promptGuide": "Ask what you want to predict: who reacts, to what, and over what period. Example: 'Predict how parents and students will react to a 20% tuition increase in the first month.'",
-    "examplePrompt": "Predict how residents, students and local businesses will react on social media to the bus fare increase during the first week, and which arguments will spread the most.",
-    "exampleQuestion1": "Predict how customers will react on social media to our new subscription price.",
-    "exampleQuestion2": "Predict how parents and students will react to a 20% tuition increase in the first month.",
-    "exampleQuestion3": "Predict public opinion on the new city parking rules during the first two weeks.",
-    "exampleQuestion4": "Predict which arguments will dominate the online debate after this announcement.",
-    "unclearWarning": "This doesn't look like a prediction question. Describe who should react to what, e.g. 'Predict how … will react to …'.",
+    "promptGuide": "Ask what you want to explore: who reacts, to what, and over what period. Example: 'Simulate how parents and students might react to a 20% tuition increase in the first month.'",
+    "examplePrompt": "Simulate how residents, students and local businesses might react on social media to the bus fare increase during the first week, and which arguments spread the most.",
+    "exampleQuestion1": "Simulate how customers might react on social media to our new subscription price.",
+    "exampleQuestion2": "Simulate how parents and students might react to a 20% tuition increase in the first month.",
+    "exampleQuestion3": "Simulate the public discussion of the new city parking rules during the first two weeks.",
+    "exampleQuestion4": "Simulate which arguments might dominate the online debate after this announcement.",
+    "unclearWarning": "This doesn't look like a question to simulate. Describe who should react to what, e.g. 'Simulate how … might react to …'.",
     "editQuestion": "Edit question",
     "startAnyway": "Start anyway",
     "scrollDown": "Scroll down",
@@ -959,6 +960,7 @@
       "remove_edges": "Remove follow edges"
     },
     "run": {
+      "llmOffline": "LLM agents need a configured provider; the offline provider only produces placeholders. Configure one in the server environment to enable this option.",
       "start": "Start replicated runs",
       "replicates": "Replicates per scenario",
       "ticks": "Ticks",
@@ -996,6 +998,7 @@
       "dots": "Small dots: one per replicate. Large dot: mean. Line: 95% confidence interval."
     },
     "compare": {
+      "gNote": "Hedges' g is standardised by run-to-run variation of the simulation, not by real-world variation; large g can accompany tiny absolute differences. Read the absolute difference first.",
       "title": "Scenario comparison",
       "means": "mean by scenario",
       "effects": "difference from baseline",

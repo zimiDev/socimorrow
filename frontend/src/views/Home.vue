@@ -6,6 +6,7 @@
       <div class="nav-links">
         <router-link to="/" class="sandbox-link">{{ $t('lab.legacy.back') }}</router-link>
         <a href="/demo/" class="sandbox-link">Interactive demo</a>
+        <SourceLink />
         <LanguageSwitcher />
       </div>
     </nav>
@@ -259,6 +260,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import SourceLink from '../components/SourceLink.vue'
 import { setPendingUpload } from '../store/pendingUpload'
 
 const router = useRouter()
@@ -284,11 +286,11 @@ const exampleQuestionKeys = [
   'home.exampleQuestion4'
 ]
 
-// Rough check: does the text read like a prediction question?
-const PREDICTION_WORDS = /\b(predict|forecast|react|reaction|response|respond|opinion|public|will|how|what|which|who|impact|effect|sentiment|debate|spread)/i
+// Rough check: does the text read like a question to explore?
+const QUESTION_WORDS = /\b(simulate|explore|predict|forecast|react|reaction|response|respond|opinion|public|will|how|what|which|who|impact|effect|sentiment|debate|spread)/i
 const looksUnclear = (text) => {
   const trimmed = text.trim()
-  return trimmed.split(/\s+/).length < 6 || !PREDICTION_WORDS.test(trimmed)
+  return trimmed.split(/\s+/).length < 6 || !QUESTION_WORDS.test(trimmed)
 }
 
 // Form data

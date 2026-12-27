@@ -22,6 +22,7 @@
       </div>
 
       <div class="header-right">
+        <SourceLink />
         <LanguageSwitcher />
         <div class="step-divider"></div>
         <div class="workflow-step">
@@ -78,6 +79,7 @@ import { getProject, getGraphData } from '../api/graph'
 import { getSimulation, getSimulationConfig, stopSimulation, closeSimulationEnv, getEnvStatus } from '../api/simulation'
 import { createPoller } from '../utils/pollGuard'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import SourceLink from '../components/SourceLink.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()

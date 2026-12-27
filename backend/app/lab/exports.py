@@ -40,7 +40,8 @@ def compare_rows(comparison: dict) -> list[dict]:
             rows.append({
                 "scenario_id": scenario["scenario_id"], "scenario": scenario["name"], "metric": name,
                 "kind": stats["kind"], "n": stats["n"], "mean": stats["mean"], "sd": stats["sd"],
-                "ci95_low": ci[0], "ci95_high": ci[1], "difference_vs_baseline": effect.get("difference"),
+                "ci95_low": ci[0], "ci95_high": ci[1], "ci_kind": stats["ci_kind"],
+                "no_variation": stats["no_variation"], "difference_vs_baseline": effect.get("difference"),
                 "hedges_g": effect.get("hedges_g")})
     return rows
 
