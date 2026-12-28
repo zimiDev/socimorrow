@@ -73,7 +73,7 @@ If you offer a modified version to users over a network, AGPL section 13 require
 
 Language models are opt-in. A key in `.env` alone selects nothing: set `SOCIMORROW_PROVIDER` to `openai`, `anthropic`, `gemini` or `ollama` (default `offline`) and configure that provider's key, URL or model. They are used for runs with `agent_policy: "llm"` and for optional report narratives. The `offline` provider returns placeholders, not model judgements, so runs with language-model agents are refused (409) while it is active.
 
-Testing is mostly against mock transports. One small budgeted run sent 30 real requests through the OpenAI-compatible adapter to Gemini's OpenAI-compatible endpoint (17 ok, 12 x 429, 1 x 503; see [benchmarks](docs/benchmarks/results.md)). The Anthropic, native Gemini and Ollama adapters have not been tested against real servers. See [providers](docs/providers.md) for configuration, budgets and prices.
+Testing is mostly against mock transports. One small budgeted run sent 30 real requests through the OpenAI-compatible adapter to Gemini's OpenAI-compatible endpoint (17 ok, 12 x 429, 1 x 503; see [benchmarks](docs/benchmarks/results.md)). A two-request CPU Ollama integration smoke also passed with SmolLM2 (token accounting and budget guard verified; [CI logs](https://github.com/zimiDev/socimorrow/actions/runs/52237724926)). Anthropic and native Gemini have not been tested against real servers. See [providers](docs/providers.md) for configuration, budgets and prices.
 
 ## Architecture
 
@@ -128,7 +128,7 @@ Read the [full list](docs/limitations.md). The most important:
 1. Models are not calibrated or validated against real people; results are not forecasts.
 2. Populations are synthetic, and interventions encode your own assumptions.
 3. Confidence intervals cover seed-to-seed variation only, not uncertainty about the population, parameters or model.
-4. Language-model runs are not reproducible. Only the OpenAI-compatible adapter has met a real server, in one small run; the Anthropic, native Gemini and Ollama adapters have not.
+4. Language-model runs are not reproducible. The OpenAI-compatible adapter has met a hosted server in one small run, and Ollama has passed a local two-request smoke; Anthropic and native Gemini remain untested against live servers.
 5. Single operator, one process per SQLite database, no multi-tenant access.
 
 ## Interactive demo

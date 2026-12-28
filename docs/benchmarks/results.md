@@ -216,3 +216,15 @@ uv run python benchmarks/llm_bench.py --yes  # spends quota; reads LLM_* from .e
 ```
 
 Each suite overwrites its JSON file in `backend/benchmarks/results/`. `results/20261226T125929Z.json` is from an earlier version of `engine_bench.py` and is not used here.
+
+
+## Local Ollama adapter integration (CI, 2026-12-28)
+
+This is a separate, two-request transport and budget smoke on a GitHub Actions CPU runner, not the laptop throughput benchmarks above. [Run logs](https://github.com/zimiDev/socimorrow/actions/runs/52237724926). Ollama 0.40.26, image digest `sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5`, model `smollm2:135m-instruct-q4_0`, digest `dbc9f6c89cb0673427e7215f12b0e71f1bcc716b780ec71da36c8dc6d28ab591`.
+
+| Request | Prompt tokens | Completion tokens | Adapter latency |
+|---|---:|---:|---:|
+| 1 | 35 | 16 | 0.791 s |
+| 2 | 35 | 7 | 0.033 s |
+
+Both returned nonempty generated responses. A third call was refused by `max_calls=2`; ledger had two successful calls. These two illustrative latencies include varying cold/warm overhead and are not statistically representative. No hosted paid API, private prompt, or model weight was published.

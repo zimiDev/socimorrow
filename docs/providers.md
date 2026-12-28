@@ -21,7 +21,7 @@ abort a request that was already sent.
 
 Testing is mostly against mock transports. One small budgeted run sent 30 real requests through the OpenAI-compatible adapter to Gemini's
 OpenAI-compatible endpoint (17 ok, 12 x 429, 1 x 503; see [benchmarks](benchmarks/results.md)). The
-Anthropic, native Gemini and Ollama adapters have not been tested against real servers.
+Anthropic and native Gemini adapters have not been tested against real servers. A [CPU Ollama smoke](https://github.com/zimiDev/socimorrow/actions/runs/52237724926) on 2026-12-28 used SmolLM2 135M Q4_0: two real completions, token usage reported and the third request refused by a two-call budget. This is not a structured-output, simulation-quality or production-scale benchmark.
 
 ## Configuration
 

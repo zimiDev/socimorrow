@@ -1,0 +1,46 @@
+name: Real Ollama provider integration
+on:
+  pull_request:
+    paths:
+      - 'backend/app/providers/**'
+      - 'backend/benchmarks/real_ollama_smoke.py'
+      - '.github/workflows/ollama-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install locked core dependencies
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Start local Ollama and install compact model
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+          docker image inspect --format '{{index .RepoDigests 0}}' ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+          docker run -d --name socimorrow-ollama-ci -p 127.0.0.1:11434:11434 ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+          for attempt in $(seq 1 60); do
+            echo "Ollama readiness attempt $attempt"
+            if curl --fail --silent http://127.0.0.1:11434/api/version; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:11434/api/version
+          docker exec socimorrow-ollama-ci ollama pull smollm2:135m-instruct-q4_0
+          docker exec socimorrow-ollama-ci ollama list
+          curl --fail --silent http://127.0.0.1:11434/api/tags | python -c "import json,sys; m=next(m for m in json.load(sys.stdin)['models'] if m['name']=='smollm2:135m-instruct-q4_0'); print(m['name'], m['digest']); assert m['digest'].removeprefix('sha256:').startswith('dbc9f6c89cb0')"
+      - name: Exercise real provider adapter
+        working-directory: backend
+        run: uv run --frozen python -m benchmarks.real_ollama_smoke
+      - name: Stop temporary container
+        if: always()
+        run: docker rm -f socimorrow-ollama-ci || true
