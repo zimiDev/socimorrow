@@ -133,6 +133,10 @@ Read the [full list](docs/limitations.md). The most important:
 
 ## Interactive demo
 
+[![SociMorrow v1 Decision Lab — browser demo strategy comparison](https://github.com/zimiDev/zimiDev/raw/35c582b42cb3edbc32621132e8bbee72a39e92ae/assets/profile-v4/socimorrow-v1-results.jpg)](https://zimidev.github.io/socimorrow/)
+
+*Current v1 Decision Lab browser demo (rule-based agents, synthetic population).* The legacy screenshots further below depict the optional inherited pipeline only.
+
 The demo in [`frontend/public/demo`](frontend/public/demo/README.md) runs design, population, strategies, replicated runs, results and the Decision Tournament entirely in the browser. It uses rule-based agents and smaller limits than the full engine.
 
 ```bash
