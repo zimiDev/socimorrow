@@ -1,5 +1,9 @@
 # CI/CD status
 
+## 2026-12-28: verified main-branch checks
+
+Commit `8ba308410bb1082235579a7fe31cdddf573c1ea8` passed [CI run 52234244440](https://github.com/zimiDev/socimorrow/actions/runs/52234244440) (10/10 jobs: lint, dependency audit, backend core and legacy tests, frontend builds on Node 20/22, mocked and real-backend E2E, and linux/amd64 Docker build plus container smoke test). [CodeQL run 52234244370](https://github.com/zimiDev/socimorrow/actions/runs/52234244370) passed both Python and JavaScript/TypeScript analysis jobs. This is CI evidence for that exact commit, not a claim of a fresh production deployment, multi-tenant security or real-provider validation. Earlier status follows for historical context.
+
 Updated 2026-12-27 against `zimiDev/socimorrow` and PR #12. Earlier local and billing-lock evidence is retained below.
 
 ## Summary
