@@ -3,7 +3,7 @@
 Read this before drawing a conclusion from SociMorrow. It consolidates the limitations recorded in
 [methodology](lab/methodology.md), [engine models](engine/models.md), [providers](providers.md),
 [legacy](legacy.md), the [security audit](security/audit-v1.md) and the
-[demo notes](../frontend/public/demo/README.md). Project status is as of 2026-12-27 and will age.
+[demo notes](../frontend/public/demo/README.md). Project status is as of 2026-12-28 and will age.
 
 ## Scientific validity
 
@@ -39,8 +39,7 @@ Read this before drawing a conclusion from SociMorrow. It consolidates the limit
 
 * Testing is mostly against mock transports. One small budgeted run sent 30 real requests through
   the OpenAI-compatible adapter to Gemini's OpenAI-compatible endpoint (17 ok, 12 x 429, 1 x 503;
-  see [benchmarks](benchmarks/results.md)). **The Anthropic, native Gemini and Ollama adapters have
-  not been tested against real servers.**
+  see [benchmarks](benchmarks/results.md)). Ollama passed a two-call local model integration and budget smoke ([CI logs](https://github.com/zimiDev/socimorrow/actions/runs/52237724926)). **Anthropic and native Gemini remain untested against real servers.** This does not validate end-to-end LLM simulation quality or paid API reliability.
 * Text messages only: no tool use, vision or streaming. Some capability values are static and
   unverified.
 * Token and cost budgets can be overshot by calls in flight; token limits cannot be enforced if a
