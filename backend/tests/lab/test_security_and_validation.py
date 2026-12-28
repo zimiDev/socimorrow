@@ -161,6 +161,29 @@ def test_csv_formula_injection():
     text = exports.to_csv([{"a": "=1+1", "b": " @x", "c": -3.5, "d": "+cmd", "e": "ok"}])
     assert text.splitlines()[1] == "'=1+1,' @x,-3.5,'+cmd,ok"
 
+@pytest.mark.parametrize("value", [
+    "\u2003=1+1", "\u00a0+cmd", "\u2009-1", "\u3000@x",
+    " \ttext", "\rtext", "\ntext", "\u2003\ttext", "\u00a0\r",
+])
+def test_csv_formula_unicode_whitespace_and_controls(value):
+    assert exports.csv_cell(value) == "'" + value
+
+
+@pytest.mark.parametrize("value", ["plain", " plain", "\u2003plain", "", "  ", -3.5, 0, None])
+def test_csv_formula_preserves_safe_values(value):
+    assert exports.csv_cell(value) == value
+
+
+def test_csv_formula_unicode_header_and_cell():
+    import csv
+    import io
+
+    header = "\u2003=header"
+    value = "\u00a0@value"
+    rows = list(csv.reader(io.StringIO(exports.to_csv([{header: value}]))))
+    assert rows == [["'" + header], ["'" + value]]
+
+
 
 def test_app_without_a_database_creates_none(app):
     assert not Path(Config.LAB_DB_PATH).exists()

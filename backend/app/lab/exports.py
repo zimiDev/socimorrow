@@ -16,8 +16,11 @@ def csv_cell(value):
     """Neutralise spreadsheet formulas in text; numbers stay numbers."""
     if isinstance(value, (dict, list)):
         value = json.dumps(value, ensure_ascii=False, sort_keys=True)
-    if isinstance(value, str) and value.lstrip(" ").startswith(_FORMULA):
-        return "'" + value
+    if isinstance(value, str):
+        stripped = value.lstrip()
+        leading = value[:len(value) - len(stripped)]
+        if stripped.startswith(_FORMULA) or any(c in "\t\r\n" for c in leading):
+            return "'" + value
     return value
 
 
