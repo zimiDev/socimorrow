@@ -1,0 +1,1150 @@
+{
+  "scope": "rule-based browser engine, offline Node test; synthetic population, not real-world forecast",
+  "sourceCommit": "e79c4666e2ef70c776dd3574396992e3f5aa3248",
+  "node": "v24.24.0",
+  "design": {
+    "population": {
+      "size": 200,
+      "network": {
+        "type": "small_world"
+      },
+      "groups": [
+        {
+          "name": "Budget users",
+          "share": 0.45,
+          "opinion": {
+            "type": "normal",
+            "mean": -0.4,
+            "std": 0.25
+          }
+        },
+        {
+          "name": "Power users",
+          "share": 0.3,
+          "opinion": {
+            "type": "normal",
+            "mean": 0.3,
+            "std": 0.25
+          }
+        },
+        {
+          "name": "Team buyers",
+          "share": 0.25,
+          "opinion": {
+            "type": "normal",
+            "mean": 0.05,
+            "std": 0.25
+          }
+        }
+      ]
+    },
+    "scenarios": [
+      {
+        "name": "Announce as planned",
+        "interventions": []
+      },
+      {
+        "name": "Value-story campaign",
+        "interventions": [
+          {
+            "type": "inject_post",
+            "tick": 6,
+            "stance": 0.4,
+            "target": {
+              "fraction": 0.6
+            }
+          },
+          {
+            "type": "inject_post",
+            "tick": 12,
+            "stance": 0.4,
+            "target": {
+              "fraction": 0.6
+            }
+          },
+          {
+            "type": "inject_post",
+            "tick": 18,
+            "stance": 0.4,
+            "target": {
+              "fraction": 0.6
+            }
+          }
+        ]
+      },
+      {
+        "name": "Loyalty discount",
+        "interventions": [
+          {
+            "type": "shift_opinion",
+            "tick": 8,
+            "delta": 0.25,
+            "target": {
+              "fraction": 0.7,
+              "group": "Budget users"
+            }
+          }
+        ]
+      }
+    ],
+    "replications": 10,
+    "baseSeed": 101,
+    "config": {
+      "ticks": 48,
+      "topic": "the new subscription price"
+    }
+  },
+  "numberOfRuns": 30,
+  "repeatedRuns": 30,
+  "exactRepeat": true,
+  "resultDigest": "cdcbed74f452e8d3c262ad90c4d1873f63511048802687e71118865a2e0ae4c3",
+  "durationMilliseconds": [
+    530.303617,
+    491.43116799999996
+  ],
+  "scenarioSummaries": [
+    {
+      "scenario": "Announce as planned",
+      "meanSupport": 0.2985,
+      "meanOppose": 0.446
+    },
+    {
+      "scenario": "Value-story campaign",
+      "meanSupport": 0.3175,
+      "meanOppose": 0.4335
+    },
+    {
+      "scenario": "Loyalty discount",
+      "meanSupport": 0.29800000000000004,
+      "meanOppose": 0.32449999999999996
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Announce as planned",
+      "seed": 101,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.09427760105210048,
+        "median_opinion": -0.08846489244996433,
+        "opinion_histogram": [
+          4,
+          10,
+          42,
+          28,
+          27,
+          29,
+          43,
+          15,
+          2,
+          0
+        ],
+        "share_support": 0.3,
+        "share_oppose": 0.42,
+        "share_neutral": 0.28,
+        "variance": 0.13551655506185095,
+        "bimodality_coefficient": 0.5398748664914752,
+        "consensus": 0.135,
+        "posts": 1,
+        "replies": 0,
+        "endorsements": 7,
+        "reach": 36,
+        "active_agents": 38,
+        "opinion_change": 0.0010612103478642844,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 102,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.09587071346241322,
+        "median_opinion": -0.10855146991000783,
+        "opinion_histogram": [
+          1,
+          12,
+          46,
+          29,
+          27,
+          31,
+          38,
+          14,
+          1,
+          1
+        ],
+        "share_support": 0.27,
+        "share_oppose": 0.44,
+        "share_neutral": 0.29,
+        "variance": 0.13175699727840504,
+        "bimodality_coefficient": 0.532056643182574,
+        "consensus": 0.15,
+        "posts": 2,
+        "replies": 1,
+        "endorsements": 10,
+        "reach": 49,
+        "active_agents": 36,
+        "opinion_change": 0.0025504795498845385,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 103,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.10606108513644028,
+        "median_opinion": -0.0962948657549568,
+        "opinion_histogram": [
+          1,
+          13,
+          45,
+          31,
+          23,
+          25,
+          47,
+          12,
+          3,
+          0
+        ],
+        "share_support": 0.31,
+        "share_oppose": 0.45,
+        "share_neutral": 0.24,
+        "variance": 0.13809984973218245,
+        "bimodality_coefficient": 0.5420768230341012,
+        "consensus": 0.115,
+        "posts": 1,
+        "replies": 2,
+        "endorsements": 13,
+        "reach": 76,
+        "active_agents": 46,
+        "opinion_change": 0.0014155636385369654,
+        "diffusion_depth": 9
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 104,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08450481328979353,
+        "median_opinion": -0.09204903049442228,
+        "opinion_histogram": [
+          0,
+          5,
+          56,
+          31,
+          17,
+          25,
+          48,
+          16,
+          2,
+          0
+        ],
+        "share_support": 0.33,
+        "share_oppose": 0.46,
+        "share_neutral": 0.21,
+        "variance": 0.13774307485498075,
+        "bimodality_coefficient": 0.6154889902710106,
+        "consensus": 0.09,
+        "posts": 0,
+        "replies": 3,
+        "endorsements": 11,
+        "reach": 65,
+        "active_agents": 42,
+        "opinion_change": 0.0014528382387079077,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 105,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.10334865943311079,
+        "median_opinion": -0.08372422266800403,
+        "opinion_histogram": [
+          1,
+          13,
+          46,
+          28,
+          23,
+          39,
+          35,
+          13,
+          2,
+          0
+        ],
+        "share_support": 0.25,
+        "share_oppose": 0.44,
+        "share_neutral": 0.31,
+        "variance": 0.12566968618588942,
+        "bimodality_coefficient": 0.5220773592238702,
+        "consensus": 0.12,
+        "posts": 2,
+        "replies": 0,
+        "endorsements": 12,
+        "reach": 47,
+        "active_agents": 36,
+        "opinion_change": 0.0008673901313748887,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 106,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08257104123273049,
+        "median_opinion": -0.08503774972202487,
+        "opinion_histogram": [
+          1,
+          8,
+          47,
+          33,
+          22,
+          26,
+          46,
+          16,
+          1,
+          0
+        ],
+        "share_support": 0.315,
+        "share_oppose": 0.445,
+        "share_neutral": 0.24,
+        "variance": 0.13310177425879116,
+        "bimodality_coefficient": 0.5715434268432622,
+        "consensus": 0.105,
+        "posts": 2,
+        "replies": 1,
+        "endorsements": 6,
+        "reach": 56,
+        "active_agents": 38,
+        "opinion_change": 0.0007407302225834574,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 107,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.10523161884678248,
+        "median_opinion": -0.108069747128177,
+        "opinion_histogram": [
+          1,
+          10,
+          48,
+          33,
+          22,
+          32,
+          40,
+          12,
+          2,
+          0
+        ],
+        "share_support": 0.27,
+        "share_oppose": 0.46,
+        "share_neutral": 0.27,
+        "variance": 0.1300687273871094,
+        "bimodality_coefficient": 0.5440833773578562,
+        "consensus": 0.13,
+        "posts": 0,
+        "replies": 2,
+        "endorsements": 3,
+        "reach": 34,
+        "active_agents": 28,
+        "opinion_change": 0.0008777077362999067,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 108,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08620370277182497,
+        "median_opinion": -0.11311569986984872,
+        "opinion_histogram": [
+          1,
+          8,
+          51,
+          29,
+          21,
+          28,
+          44,
+          16,
+          2,
+          0
+        ],
+        "share_support": 0.31,
+        "share_oppose": 0.445,
+        "share_neutral": 0.245,
+        "variance": 0.1394459544629293,
+        "bimodality_coefficient": 0.567853934469639,
+        "consensus": 0.1,
+        "posts": 2,
+        "replies": 2,
+        "endorsements": 3,
+        "reach": 43,
+        "active_agents": 37,
+        "opinion_change": 0.0006874638821482433,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 109,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.0924005911605356,
+        "median_opinion": -0.087481042156341,
+        "opinion_histogram": [
+          1,
+          11,
+          47,
+          33,
+          25,
+          21,
+          42,
+          19,
+          1,
+          0
+        ],
+        "share_support": 0.31,
+        "share_oppose": 0.46,
+        "share_neutral": 0.23,
+        "variance": 0.1393688593088233,
+        "bimodality_coefficient": 0.5721368747219019,
+        "consensus": 0.125,
+        "posts": 1,
+        "replies": 2,
+        "endorsements": 8,
+        "reach": 49,
+        "active_agents": 35,
+        "opinion_change": 0.0011731636525156859,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Announce as planned",
+      "seed": 110,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08660353329222222,
+        "median_opinion": -0.08510815306614472,
+        "opinion_histogram": [
+          1,
+          3,
+          55,
+          29,
+          20,
+          28,
+          50,
+          11,
+          3,
+          0
+        ],
+        "share_support": 0.32,
+        "share_oppose": 0.44,
+        "share_neutral": 0.24,
+        "variance": 0.13207396521403164,
+        "bimodality_coefficient": 0.5792815493986604,
+        "consensus": 0.115,
+        "posts": 4,
+        "replies": 1,
+        "endorsements": 8,
+        "reach": 86,
+        "active_agents": 38,
+        "opinion_change": 0.0010044484329484943,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 101,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08542092240967791,
+        "median_opinion": -0.05462579436072362,
+        "opinion_histogram": [
+          2,
+          12,
+          41,
+          28,
+          26,
+          26,
+          51,
+          13,
+          1,
+          0
+        ],
+        "share_support": 0.325,
+        "share_oppose": 0.415,
+        "share_neutral": 0.26,
+        "variance": 0.13560345876043853,
+        "bimodality_coefficient": 0.5661554723154373,
+        "consensus": 0.12,
+        "posts": 1,
+        "replies": 0,
+        "endorsements": 7,
+        "reach": 36,
+        "active_agents": 38,
+        "opinion_change": 0.001041478579190025,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 102,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08847717358335729,
+        "median_opinion": -0.09421761853905725,
+        "opinion_histogram": [
+          1,
+          12,
+          45,
+          27,
+          25,
+          29,
+          45,
+          15,
+          1,
+          0
+        ],
+        "share_support": 0.305,
+        "share_oppose": 0.425,
+        "share_neutral": 0.27,
+        "variance": 0.13462624071231313,
+        "bimodality_coefficient": 0.559377662460116,
+        "consensus": 0.135,
+        "posts": 2,
+        "replies": 2,
+        "endorsements": 9,
+        "reach": 55,
+        "active_agents": 36,
+        "opinion_change": 0.002425380228094276,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 103,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.09850967569407555,
+        "median_opinion": -0.06663870299909383,
+        "opinion_histogram": [
+          1,
+          14,
+          47,
+          24,
+          24,
+          25,
+          53,
+          11,
+          1,
+          0
+        ],
+        "share_support": 0.325,
+        "share_oppose": 0.43,
+        "share_neutral": 0.245,
+        "variance": 0.14086038931100076,
+        "bimodality_coefficient": 0.5875190928378857,
+        "consensus": 0.105,
+        "posts": 1,
+        "replies": 2,
+        "endorsements": 13,
+        "reach": 76,
+        "active_agents": 46,
+        "opinion_change": 0.0012012327318244602,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 104,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.07899019618263012,
+        "median_opinion": -0.08106051459541788,
+        "opinion_histogram": [
+          0,
+          5,
+          57,
+          27,
+          16,
+          24,
+          54,
+          16,
+          1,
+          0
+        ],
+        "share_support": 0.355,
+        "share_oppose": 0.445,
+        "share_neutral": 0.2,
+        "variance": 0.14076613287202383,
+        "bimodality_coefficient": 0.639851729199568,
+        "consensus": 0.06,
+        "posts": 0,
+        "replies": 3,
+        "endorsements": 10,
+        "reach": 62,
+        "active_agents": 42,
+        "opinion_change": 0.0013704089578093403,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 105,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.09272530313354506,
+        "median_opinion": -0.07872582292402844,
+        "opinion_histogram": [
+          1,
+          10,
+          50,
+          25,
+          22,
+          39,
+          40,
+          11,
+          1,
+          1
+        ],
+        "share_support": 0.265,
+        "share_oppose": 0.43,
+        "share_neutral": 0.305,
+        "variance": 0.128090502275052,
+        "bimodality_coefficient": 0.5524870564061338,
+        "consensus": 0.115,
+        "posts": 2,
+        "replies": 0,
+        "endorsements": 13,
+        "reach": 52,
+        "active_agents": 36,
+        "opinion_change": 0.0008335329243822691,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 106,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.07599825510012923,
+        "median_opinion": -0.07746469935487299,
+        "opinion_histogram": [
+          1,
+          8,
+          49,
+          29,
+          19,
+          27,
+          51,
+          15,
+          1,
+          0
+        ],
+        "share_support": 0.335,
+        "share_oppose": 0.435,
+        "share_neutral": 0.23,
+        "variance": 0.13606085756871442,
+        "bimodality_coefficient": 0.582907147368795,
+        "consensus": 0.105,
+        "posts": 2,
+        "replies": 1,
+        "endorsements": 6,
+        "reach": 50,
+        "active_agents": 38,
+        "opinion_change": 0.0006778341846945593,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 107,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.09150342652328489,
+        "median_opinion": -0.10000678682686434,
+        "opinion_histogram": [
+          1,
+          10,
+          47,
+          32,
+          20,
+          27,
+          48,
+          13,
+          2,
+          0
+        ],
+        "share_support": 0.315,
+        "share_oppose": 0.45,
+        "share_neutral": 0.235,
+        "variance": 0.13646098794665182,
+        "bimodality_coefficient": 0.5652559396845862,
+        "consensus": 0.1,
+        "posts": 0,
+        "replies": 2,
+        "endorsements": 3,
+        "reach": 34,
+        "active_agents": 28,
+        "opinion_change": 0.0006348020688785916,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 108,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08154550127155778,
+        "median_opinion": -0.09112644466844964,
+        "opinion_histogram": [
+          1,
+          7,
+          51,
+          27,
+          22,
+          26,
+          50,
+          15,
+          1,
+          0
+        ],
+        "share_support": 0.33,
+        "share_oppose": 0.43,
+        "share_neutral": 0.24,
+        "variance": 0.13794652547203104,
+        "bimodality_coefficient": 0.5797981107499436,
+        "consensus": 0.1,
+        "posts": 2,
+        "replies": 3,
+        "endorsements": 2,
+        "reach": 49,
+        "active_agents": 37,
+        "opinion_change": 0.00064722711202614,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 109,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08922016437513275,
+        "median_opinion": -0.090686023382977,
+        "opinion_histogram": [
+          1,
+          12,
+          45,
+          30,
+          26,
+          23,
+          45,
+          17,
+          1,
+          0
+        ],
+        "share_support": 0.315,
+        "share_oppose": 0.44,
+        "share_neutral": 0.245,
+        "variance": 0.1385355350953626,
+        "bimodality_coefficient": 0.5774795477019965,
+        "consensus": 0.115,
+        "posts": 1,
+        "replies": 2,
+        "endorsements": 8,
+        "reach": 48,
+        "active_agents": 35,
+        "opinion_change": 0.0012157395497441807,
+        "diffusion_depth": 10
+      }
+    },
+    {
+      "scenario": "Value-story campaign",
+      "seed": 110,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.08524998836891762,
+        "median_opinion": -0.05406875129489363,
+        "opinion_histogram": [
+          1,
+          3,
+          55,
+          28,
+          18,
+          34,
+          53,
+          7,
+          1,
+          0
+        ],
+        "share_support": 0.305,
+        "share_oppose": 0.435,
+        "share_neutral": 0.26,
+        "variance": 0.12650170873366945,
+        "bimodality_coefficient": 0.5935648148957922,
+        "consensus": 0.135,
+        "posts": 4,
+        "replies": 1,
+        "endorsements": 8,
+        "reach": 83,
+        "active_agents": 38,
+        "opinion_change": 0.0008944166379340902,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 101,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.01939366446201289,
+        "median_opinion": -0.034798581765575945,
+        "opinion_histogram": [
+          1,
+          1,
+          19,
+          44,
+          42,
+          32,
+          46,
+          13,
+          2,
+          0
+        ],
+        "share_support": 0.305,
+        "share_oppose": 0.325,
+        "share_neutral": 0.37,
+        "variance": 0.09143142050643481,
+        "bimodality_coefficient": 0.47082134183411023,
+        "consensus": 0.205,
+        "posts": 1,
+        "replies": 0,
+        "endorsements": 6,
+        "reach": 35,
+        "active_agents": 38,
+        "opinion_change": 0.0008175407710324987,
+        "diffusion_depth": 8
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 102,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.022624407613410457,
+        "median_opinion": -0.07276970870333702,
+        "opinion_histogram": [
+          0,
+          2,
+          20,
+          41,
+          47,
+          33,
+          40,
+          15,
+          1,
+          1
+        ],
+        "share_support": 0.285,
+        "share_oppose": 0.315,
+        "share_neutral": 0.4,
+        "variance": 0.09039830586974978,
+        "bimodality_coefficient": 0.475508939296195,
+        "consensus": 0.215,
+        "posts": 2,
+        "replies": 1,
+        "endorsements": 9,
+        "reach": 48,
+        "active_agents": 36,
+        "opinion_change": 0.0029137113149757775,
+        "diffusion_depth": 9
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 103,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.023920219818553305,
+        "median_opinion": -0.04522400050710411,
+        "opinion_histogram": [
+          1,
+          1,
+          17,
+          44,
+          47,
+          28,
+          47,
+          12,
+          3,
+          0
+        ],
+        "share_support": 0.31,
+        "share_oppose": 0.315,
+        "share_neutral": 0.375,
+        "variance": 0.09249344302463496,
+        "bimodality_coefficient": 0.43470774744069784,
+        "consensus": 0.22,
+        "posts": 1,
+        "replies": 0,
+        "endorsements": 13,
+        "reach": 59,
+        "active_agents": 46,
+        "opinion_change": 0.0014744033501456187,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 104,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.009623896790921346,
+        "median_opinion": -0.015373792824329284,
+        "opinion_histogram": [
+          1,
+          2,
+          21,
+          40,
+          42,
+          30,
+          45,
+          17,
+          2,
+          0
+        ],
+        "share_support": 0.32,
+        "share_oppose": 0.32,
+        "share_neutral": 0.36,
+        "variance": 0.09575745889369056,
+        "bimodality_coefficient": 0.4630489439838887,
+        "consensus": 0.19,
+        "posts": 0,
+        "replies": 4,
+        "endorsements": 11,
+        "reach": 70,
+        "active_agents": 42,
+        "opinion_change": 0.0015917018362697135,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 105,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.026073781983303134,
+        "median_opinion": -0.03287542127448719,
+        "opinion_histogram": [
+          0,
+          5,
+          15,
+          44,
+          43,
+          45,
+          35,
+          10,
+          3,
+          0
+        ],
+        "share_support": 0.24,
+        "share_oppose": 0.32,
+        "share_neutral": 0.44,
+        "variance": 0.08263540342326349,
+        "bimodality_coefficient": 0.3925088172569595,
+        "consensus": 0.205,
+        "posts": 2,
+        "replies": 0,
+        "endorsements": 13,
+        "reach": 56,
+        "active_agents": 36,
+        "opinion_change": 0.000983620018349568,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 106,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.007041630665327302,
+        "median_opinion": -0.016652075756352455,
+        "opinion_histogram": [
+          0,
+          3,
+          18,
+          42,
+          39,
+          32,
+          48,
+          17,
+          1,
+          0
+        ],
+        "share_support": 0.33,
+        "share_oppose": 0.315,
+        "share_neutral": 0.355,
+        "variance": 0.09533637778993727,
+        "bimodality_coefficient": 0.4969855223153672,
+        "consensus": 0.2,
+        "posts": 2,
+        "replies": 0,
+        "endorsements": 7,
+        "reach": 54,
+        "active_agents": 38,
+        "opinion_change": 0.0008501572896588268,
+        "diffusion_depth": 9
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 107,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.024432271717784334,
+        "median_opinion": -0.030530117224276905,
+        "opinion_histogram": [
+          0,
+          3,
+          16,
+          49,
+          38,
+          38,
+          42,
+          12,
+          2,
+          0
+        ],
+        "share_support": 0.28,
+        "share_oppose": 0.34,
+        "share_neutral": 0.38,
+        "variance": 0.09149514359353818,
+        "bimodality_coefficient": 0.44937110412648396,
+        "consensus": 0.175,
+        "posts": 0,
+        "replies": 2,
+        "endorsements": 3,
+        "reach": 34,
+        "active_agents": 28,
+        "opinion_change": 0.000883616751693245,
+        "diffusion_depth": 6
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 108,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.012580163601945756,
+        "median_opinion": -0.030198414534239867,
+        "opinion_histogram": [
+          0,
+          4,
+          14,
+          50,
+          38,
+          33,
+          44,
+          15,
+          2,
+          0
+        ],
+        "share_support": 0.305,
+        "share_oppose": 0.34,
+        "share_neutral": 0.355,
+        "variance": 0.09357852215780729,
+        "bimodality_coefficient": 0.45545197142242305,
+        "consensus": 0.175,
+        "posts": 2,
+        "replies": 2,
+        "endorsements": 1,
+        "reach": 36,
+        "active_agents": 37,
+        "opinion_change": 0.0011045833622102602,
+        "diffusion_depth": 7
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 109,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.01875688706376637,
+        "median_opinion": -0.05292758400159646,
+        "opinion_histogram": [
+          0,
+          1,
+          16,
+          47,
+          47,
+          29,
+          42,
+          16,
+          2,
+          0
+        ],
+        "share_support": 0.3,
+        "share_oppose": 0.32,
+        "share_neutral": 0.38,
+        "variance": 0.09465859693071298,
+        "bimodality_coefficient": 0.4990666220232772,
+        "consensus": 0.22,
+        "posts": 1,
+        "replies": 2,
+        "endorsements": 8,
+        "reach": 45,
+        "active_agents": 35,
+        "opinion_change": 0.0012907982955550038,
+        "diffusion_depth": 10
+      }
+    },
+    {
+      "scenario": "Loyalty discount",
+      "seed": 110,
+      "final": {
+        "tick": 47,
+        "mean_opinion": -0.01875031254559933,
+        "median_opinion": -0.015115943722652046,
+        "opinion_histogram": [
+          1,
+          2,
+          19,
+          45,
+          36,
+          36,
+          48,
+          10,
+          3,
+          0
+        ],
+        "share_support": 0.305,
+        "share_oppose": 0.335,
+        "share_neutral": 0.36,
+        "variance": 0.09090800439572534,
+        "bimodality_coefficient": 0.4360200121528323,
+        "consensus": 0.21,
+        "posts": 3,
+        "replies": 2,
+        "endorsements": 6,
+        "reach": 83,
+        "active_agents": 38,
+        "opinion_change": 0.0013304956497790794,
+        "diffusion_depth": 7
+      }
+    }
+  ],
+  "audit": {
+    "unitTests": "18 passed; demo and parity fixture tests",
+    "testCommand": "node --test frontend/tests/demo_engine.test.mjs frontend/tests/demo.test.mjs",
+    "reproduction": "Import runExperiment from frontend/public/demo/engine/experiment.mjs; call it twice with the design in this report and compare runs with assert.deepEqual; hash JSON.stringify(runs) using SHA-256.",
+    "limitations": "Repeat equality verified within this runtime, commit and design only. Population is synthetic; scenario effects reflect assumptions, not real humans. Timing is local Node engine duration, not browser render or production throughput."
+  }
+}
