@@ -4,7 +4,7 @@
 #
 # Supported platform: linux/amd64. With legacy, camel-ai pins psutil<6, which ships no
 # aarch64 Linux wheel; arm64 is not tested for either variant.
-FROM node:22-bookworm-slim AS frontend
+FROM node:26-bookworm-slim AS frontend
 WORKDIR /src
 COPY frontend/package*.json ./frontend/
 RUN npm ci --prefix frontend
@@ -12,7 +12,7 @@ COPY frontend ./frontend
 COPY locales ./locales
 RUN npm run build --prefix frontend
 
-FROM python:3.11-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 WORKDIR /app/backend
 ENV PYTHONUNBUFFERED=1 FLASK_HOST=0.0.0.0 FLASK_PORT=3000 \
