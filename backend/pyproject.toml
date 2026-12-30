@@ -29,12 +29,12 @@ dependencies = [
 [project.optional-dependencies]
 legacy = [
     # Zep Cloud
-    "zep-cloud==3.25.0",
+    "zep-cloud==4.2.0",
 
     # OASIS social media simulation
     "camel-oasis==0.2.5",
     "camel-ai==0.2.78",
-    "mcp>=1.24,<2",
+    "mcp>=1.24,<3",
 
     # Document processing and encoding detection
     "PyMuPDF>=1.24.0",
