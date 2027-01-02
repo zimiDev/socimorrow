@@ -7,6 +7,12 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # The optional legacy pipeline uses the zep-cloud 3 and mcp 1 APIs.
+      - dependency-name: zep-cloud
+        update-types: ["version-update:semver-major"]
+      - dependency-name: mcp
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directories: ["/", "/frontend"]
     schedule:
@@ -14,6 +20,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # Major versions change the router or the build: upgrade them by hand.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -28,3 +38,9 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+    ignore:
+      # Stay inside requires-python (<3.13) and on the Node LTS that CI tests.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
