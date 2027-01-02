@@ -29,7 +29,7 @@ dependencies = [
 [project.optional-dependencies]
 legacy = [
     # Zep Cloud
-    "zep-cloud==3.25.0",
+    "zep-cloud==3.30.0",
 
     # OASIS social media simulation
     "camel-oasis==0.2.5",
